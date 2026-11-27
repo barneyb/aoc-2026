@@ -11,15 +11,19 @@ repositories {
 }
 
 dependencies {
+    compileOnly(platform(project(":platform")))
     // The kotlin compiler uses annotations from a newer version than it bundles
-    compileOnly("org.jetbrains:annotations:26.0.2")
+    compileOnly("org.jetbrains:annotations")
 
-    implementation("com.github.ajalt.clikt:clikt-core:5.2.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable:0.5.2")
-    implementation("org.reflections:reflections:0.10.2")
-    implementation("org.slf4j:slf4j-jdk14:2.0.20")
+    implementation(platform(project(":platform")))
+    implementation(project(":intcode-vm"))
+    implementation("com.github.ajalt.clikt:clikt-core")
+    implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable")
+    implementation("org.reflections:reflections")
+    implementation("org.slf4j:slf4j-jdk14")
 
-    testImplementation("org.junit.jupiter:junit-jupiter-params:5.11.0")
+    testImplementation(platform(project(":platform-test")))
+    testImplementation("org.junit.jupiter:junit-jupiter-params")
     testImplementation(kotlin("test"))
 }
 
