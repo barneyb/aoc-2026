@@ -8,22 +8,22 @@ provided programs to get your answers.
 This module houses a working interpreter, which you build via Gradle w/ Java 21:
 
 ```
-% ../gradlew installDist
-% ./build/install/intcode/bin/intcode -h
+% ../gradlew standalone
+% ./build/bin/intcode -h
 ```
 
 There are two sample programs, the requisite `hello_world.int` of course, and `factorial.int` which reads a non-negative
 integer from STDIN and ... wait for it ... prints its factorial. Note that `10` is a single integer, not two characters.
 
 ```
-% ./build/install/intcode/bin/intcode hello_world.int
+% ./build/bin/intcode hello_world.int
 72, 101, 108, 108, 111, 44, 32, 119, 111, 114,
 108, 100, 33, 10,
 
-% echo 5 | ./build/install/intcode/bin/intcode factorial.int
+% echo 5 | ./build/bin/intcode factorial.int
 120,
 
-% echo 10 | ./build/install/intcode/bin/intcode factorial.int
+% echo 10 | ./build/bin/intcode factorial.int
 3628800,
 ```
 
@@ -38,13 +38,13 @@ supported. Any other _input character_ raise an exception. Any other _output cod
 within braces. Note that '5' is ASCII code `53`, and `53!` _far_ exceeds the capacity of a 64-bit integer.
 
 ```
-% ./build/install/intcode/bin/intcode --ascii hello_world.int
+% ./build/bin/intcode --ascii hello_world.int
 Hello, world!
 
-% echo 5 | ./build/install/intcode/bin/intcode --ascii factorial.int
+% echo 5 | ./build/bin/intcode --ascii factorial.int
  { -5270900413883744256, }
 
-% echo '\t' | ./build/install/intcode/bin/intcode --ascii factorial.int
+% echo '\t' | ./build/bin/intcode --ascii factorial.int
  { 362880, }
 ```
 
