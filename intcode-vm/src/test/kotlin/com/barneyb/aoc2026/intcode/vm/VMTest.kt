@@ -233,4 +233,31 @@ class VMTest {
         })
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        "0, 1",
+        "1, 1",
+        "2, 2",
+        "5, 120",
+    )
+    fun factorial(num: Long, fact: Long) {
+        assertEquals(fact, VM().run {
+            load(3, 34,
+                 1007, 34, 1, 35,
+                 1005, 35, 30,
+                 1001, 34, 0, 33,
+                 1001, 33, -1, 33,
+                 1006, 33, 27,
+                 2, 34, 33, 34,
+                 1005, 33, 13,
+                 4, 34,
+                 99,
+                 104, 1,
+                 99)
+            stdIn(num)
+            execute()
+            stdOut()
+        })
+    }
+
 }
