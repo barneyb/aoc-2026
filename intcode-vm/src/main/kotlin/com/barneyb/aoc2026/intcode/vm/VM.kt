@@ -9,13 +9,17 @@ class VM {
 
     companion object {
         private const val PAGE_SIZE = 2000 // probably fits in one OS page
+        private val RE_COMMENT = Regex("(//|#).*")
+        private val RE_SPLIT = Regex("(,\\s*)|(\\s+)")
 
         fun parse(reader: BufferedReader): List<Long> =
             parse(reader.readText())
 
-        fun parse(program: String): List<Long> =
-            program.split(",")
-                .map { it.trim().toLong() }
+        fun parse(program: String): List<Long> = RE_COMMENT.replace(program, "")
+            .split(RE_SPLIT)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .map { it.toLong() }
     }
 
     private data class OnInput(val c: Int)

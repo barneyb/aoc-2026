@@ -1,0 +1,47 @@
+// .text
+
+// 0: OUT @curr
+4, 3,
+// 2: @curr = @curr + @offset
+101,
+    # @curr // 'H' to start
+    72,
+    # @offset
+    14, 3,
+// 6: @offset = 1 + @offset
+101, 1, 4, 4,
+// 10: JNZ @curr @zero
+5, 3, 16,
+// 13: HALT
+99,
+
+// .data
+
+# @H_e // 14: the first offset
+29,
+# @e_l
+7,
+# @l_l # @zero
+0,
+# @l_o
+3,
+# @o_COMMA
+-67,
+# @COMMAS_SPACE
+-12,
+# @SPACE_w
+87,
+# @w_o
+-8,
+# @o_r
+3,
+# @r_l
+-6,
+# @l_d
+-8,
+# @d_BANG
+-67,
+# @BANG_NEWLINE
+-23,
+# @NEWLINE_NUL
+-10

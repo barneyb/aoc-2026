@@ -17,6 +17,7 @@ dependencies {
 
     implementation(platform(project(":platform")))
     implementation(project(":intcode-vm"))
+    implementation(project(":lib"))
     implementation("com.github.ajalt.clikt:clikt-core")
     implementation("org.jetbrains.kotlinx:kotlinx-collections-immutable")
     implementation("org.reflections:reflections")

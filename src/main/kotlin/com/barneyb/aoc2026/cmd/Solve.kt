@@ -1,6 +1,6 @@
 package com.barneyb.aoc2026.cmd
 
-import com.barneyb.aoc2026.whenReady
+import com.barneyb.aoc2026.util.whenReady
 import com.barneyb.aoc2026.withAocdInput
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.CoreCliktCommand
