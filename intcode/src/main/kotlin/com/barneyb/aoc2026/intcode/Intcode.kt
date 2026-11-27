@@ -1,5 +1,7 @@
 package com.barneyb.aoc2026.intcode
 
+import com.barneyb.aoc2026.intcode.io.AsciiIO
+import com.barneyb.aoc2026.intcode.io.IntegersIO
 import com.barneyb.aoc2026.intcode.vm.VM
 import com.barneyb.aoc2026.util.whenReady
 import com.github.ajalt.clikt.core.Context
@@ -26,7 +28,7 @@ class Intcode : CoreCliktCommand() {
 
     override fun run() {
         val program = VM.parse(program.bufferedReader())
-        val io = if (ascii) Ascii() else Integers()
+        val io = if (ascii) AsciiIO() else IntegersIO()
         VM().run {
             load(program)
 
