@@ -101,7 +101,8 @@ All five programs below are exactly equivalent:
 ```
 
 Both `hello_world.int` and `factorial.int` leverage these extensions, and with some conventions for labels, are nearly
-readable!
+readable! Of course, they're no longer valid Intcode programs, and won't run on any interpreter without these
+extensions. :/ Perhaps you'd care for [an assembler](../intcodec/README.md), to get the best of both worlds?
 
 ## Limitations
 

@@ -1,12 +1,10 @@
-package com.barneyb.aoc2026.intcodec.`as`.parse
+package com.barneyb.aoc2026.intcodec.`as`
 
-import com.barneyb.aoc2026.intcodec.`as`.lex.TId
-import com.barneyb.aoc2026.intcodec.`as`.lex.TOp
-import com.barneyb.aoc2026.intcodec.`as`.lex.Token
 import kotlin.reflect.KClass
 
 sealed interface PAtom {
     val labels: List<String>
+    val offset: Int
 }
 
 sealed interface PValue
@@ -17,23 +15,37 @@ data class PIns(
     override val labels: List<String>,
     val opcode: Int,
     val params: List<PParam>,
-) : PAtom
+    var _offset: Int? = null,
+    var _mode: Int? = null,
+) : PAtom {
+    override val offset get() = _offset ?: throw NullPointerException("Field 'offset' has not been initialized")
+    val mode get() = _mode ?: throw NullPointerException("Field 'mode' has not been initialized")
+}
 
 data class PParam(
     override val labels: List<String>,
     val mode: Int,
     val value: PValue,
-) : PAtom
+    var _offset: Int? = null,
+) : PAtom {
+    override val offset get() = _offset ?: throw NullPointerException("Field 'offset' has not been initialized")
+}
 
 data class PData(
     override val labels: List<String>,
     val values: List<PValue>,
-) : PAtom
+    var _offset: Int? = null,
+) : PAtom {
+    override val offset get() = _offset ?: throw NullPointerException("Field 'offset' has not been initialized")
+}
 
 data class PDatum(
     override val labels: List<String>,
     val value: PValue,
-) : PAtom
+    var _offset: Int? = null,
+) : PAtom {
+    override val offset get() = _offset ?: throw NullPointerException("Field 'offset' has not been initialized")
+}
 
 data class PLit(
     val value: Long,
@@ -46,13 +58,13 @@ data class PRef(
 data class Symbol(
     val name: String,
     val token: TId,
-    var _atom: PAtom?,
+    var _atom: PAtom? = null,
 ) {
     constructor(
         token: TId,
-    ) : this(token.id, token, null)
+    ) : this(token.id, token)
 
-    val atom: PAtom get() = _atom!!
+    val atom get() = _atom ?: throw NullPointerException("Field 'atom' has not been initialized")
 }
 
 open class ParseException(line: Int, pos: Int, msg: String) : RuntimeException("$msg at $line:$pos") {

@@ -4,7 +4,7 @@
         OUT @curr                   ; output
         ADD
     curr:
-            'H'                     ; 'H' to start
+            #'H'                     ; 'H' to start
     offset:
             @first_offset
             @curr
@@ -15,10 +15,6 @@
 
 ; .data
 
-    greet:
-    hi:
-        "hi"
-        empty :""
     first_offset:
         29                          ; H -> e
         7                           ; e -> l

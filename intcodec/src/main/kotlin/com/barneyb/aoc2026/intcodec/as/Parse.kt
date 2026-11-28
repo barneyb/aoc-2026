@@ -1,16 +1,5 @@
-package com.barneyb.aoc2026.intcodec.`as`.parse
+package com.barneyb.aoc2026.intcodec.`as`
 
-import com.barneyb.aoc2026.intcodec.`as`.lex.Lex
-import com.barneyb.aoc2026.intcodec.`as`.lex.TAt
-import com.barneyb.aoc2026.intcodec.`as`.lex.TChar
-import com.barneyb.aoc2026.intcodec.`as`.lex.TColon
-import com.barneyb.aoc2026.intcodec.`as`.lex.THash
-import com.barneyb.aoc2026.intcodec.`as`.lex.TId
-import com.barneyb.aoc2026.intcodec.`as`.lex.TInt
-import com.barneyb.aoc2026.intcodec.`as`.lex.TOp
-import com.barneyb.aoc2026.intcodec.`as`.lex.TPercent
-import com.barneyb.aoc2026.intcodec.`as`.lex.TString
-import com.barneyb.aoc2026.intcodec.`as`.lex.Token
 import java.util.stream.Stream
 import kotlin.reflect.KClass
 import kotlin.reflect.cast

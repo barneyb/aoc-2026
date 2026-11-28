@@ -1,4 +1,4 @@
-package com.barneyb.aoc2026.intcodec.`as`.lex
+package com.barneyb.aoc2026.intcodec.`as`
 
 import java.io.Reader
 
