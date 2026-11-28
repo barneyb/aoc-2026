@@ -5,21 +5,35 @@ import java.lang.Math.toIntExact
 
 typealias Program = List<Long>
 
+private const val OP_ADD = 1
+private const val OP_MUL = 2
+private const val OP_IN = 3
+private const val OP_OUT = 4
+private const val OP_JNZ = 5
+private const val OP_JZ = 6
+private const val OP_LT = 7
+private const val OP_EQ = 8
+private const val OP_RB = 9
+private const val OP_HLT = 99
+
+private const val MODE_POSITION = 0
+private const val MODE_IMMEDIATE = 1
+private const val MODE_RELATIVE = 2
+
 class VM {
 
     companion object {
         private const val PAGE_SIZE = 2000 // probably fits in one OS page
-        private val RE_COMMENT = Regex("(//|#).*")
         private val RE_SPLIT = Regex("(,\\s*)|(\\s+)")
 
         fun parse(reader: BufferedReader): List<Long> =
             parse(reader.readText())
 
-        fun parse(program: String): List<Long> = RE_COMMENT.replace(program, "")
-            .split(RE_SPLIT)
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .map { it.toLong() }
+        fun parse(program: String): List<Long> =
+            program.split(RE_SPLIT)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .map { it.toLong() }
     }
 
     private data class OnInput(val c: Int)
@@ -72,19 +86,19 @@ class VM {
 
     fun execute() {
         while (true) when (val op = opcode()) {
-            1    -> {
+            OP_ADD -> {
                 val a = value()
                 val b = value()
                 val c = addr()
                 write(c, a + b)
             }
-            2    -> {
+            OP_MUL -> {
                 val a = value()
                 val b = value()
                 val c = addr()
                 write(c, a * b)
             }
-            3    -> {
+            OP_IN  -> {
                 val c = addr()
                 if (input.isEmpty()) {
                     onInput = OnInput(c)
@@ -92,37 +106,37 @@ class VM {
                 }
                 write(c, input.removeFirst())
             }
-            4    -> {
+            OP_OUT -> {
                 val a = value()
                 output.addLast(a)
             }
-            5    -> {
+            OP_JNZ -> {
                 val a = value()
                 val b = value()
                 if (a != 0L) ip = toIntExact(b)
             }
-            6    -> {
+            OP_JZ  -> {
                 val a = value()
                 val b = value()
                 if (a == 0L) ip = toIntExact(b)
             }
-            7    -> {
+            OP_LT  -> {
                 val a = value()
                 val b = value()
                 val c = addr()
                 write(c, if (a < b) 1 else 0)
             }
-            8    -> {
+            OP_EQ  -> {
                 val a = value()
                 val b = value()
                 val c = addr()
                 write(c, if (a == b) 1 else 0)
             }
-            9    -> {
+            OP_RB  -> {
                 val a = value()
                 relBase += toIntExact(a)
             }
-            99   -> {
+            OP_HLT -> {
                 _halted = true
                 break
             }
@@ -139,20 +153,20 @@ class VM {
     private fun value(): Long {
         val mode = instruction % 10; instruction /= 10
         return when (mode) {
-            0    -> read(next())
-            1    -> next()
-            2    -> read(relBase + next())
-            else -> throw UnknownParameterMode(mode)
+            MODE_POSITION  -> read(next())
+            MODE_IMMEDIATE -> next()
+            MODE_RELATIVE  -> read(relBase + next())
+            else           -> throw UnknownParameterMode(mode)
         }
     }
 
     private fun addr(): Int {
         val mode = instruction % 10; instruction /= 10
         return toIntExact(when (mode) {
-                              0    -> next()
-                              1    -> throw UnsupportedParameterMode(mode)
-                              2    -> relBase + next()
-                              else -> throw UnknownParameterMode(mode)
+                              MODE_POSITION  -> next()
+                              MODE_IMMEDIATE -> throw UnsupportedParameterMode(mode)
+                              MODE_RELATIVE  -> relBase + next()
+                              else           -> throw UnknownParameterMode(mode)
                           })
     }
 

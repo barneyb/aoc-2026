@@ -51,6 +51,31 @@ Hello, world!
 There's no way to control input and output separately - it's either all integers or all character data. Nor is there any
 way to deal with binary data.
 
+### Humorous Anecdote
+
+Understanding what layer of abstraction you're operating at is important. Here's the output from an example Intcode
+program I found on the web, which claimed to count from one to ten:
+
+```
+1, 32, 2, 32, 3, 32, 4, 32, 5, 32,
+6, 32, 7, 32, 8, 32, 9, 32, 10, 32,
+```
+
+The claim isn't _wrong_, but they put a 32 between each number; that's the ASCII code for space. The integers, however,
+were output literally. Running with `--ascii` the output's even less sensical:
+
+```
+ { 1, }   { 2, }   { 3, }   { 4, }   { 5, }   { 6, }   { 7, }   { 8, }
+ %
+```
+
+Nine and ten _are_ present, they just happen to be tab and newline. Since they're on the "interpret literally" list,
+while the other control characters are not, they disappear into the whitespaces. That final `32` means the output ended
+without a newline, as indicated by the `%` (after the space after the newline). The first line has a leading space due
+to the braces surrounding the `1`.
+
+Computers are tricky!
+
 ## Extensions
 
 Intcode programs are basically impossible to read (by design). This interpreter supports two extensions when reaading

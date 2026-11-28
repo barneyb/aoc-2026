@@ -14,6 +14,11 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.file
 
 class Intcode : CoreCliktCommand() {
+
+    companion object {
+        private val RE_COMMENT = Regex("(//|#).*")
+    }
+
     val ascii: Boolean by option()
         .flag(default = false)
         .help("Treat both STDIN and STDOUT as ASCII text, rather than streams of integers")
@@ -27,7 +32,8 @@ class Intcode : CoreCliktCommand() {
             "Pass the --ascii flag to treat them as ASCII-encoded character data."
 
     override fun run() {
-        val program = VM.parse(program.bufferedReader())
+        val program = VM.parse(RE_COMMENT.replace(program.bufferedReader()
+                                                      .readText(), ""))
         val io = if (ascii) AsciiIO() else IntegersIO()
         VM().run {
             load(program)
@@ -45,7 +51,7 @@ class Intcode : CoreCliktCommand() {
             }
 
             val out = stdOutList()
-            if (!out.isEmpty())
+            if (out.isNotEmpty())
                 io.write(System.out, out)
         }
     }
