@@ -1,31 +1,11 @@
-package com.barneyb.aoc2026.intcode
+package com.barneyb.aoc2026.intcode.io
 
-import com.barneyb.aoc2026.intcode.vm.VM
+import com.barneyb.aoc2026.intcode.UnsupportedCharacter
 import java.io.BufferedReader
 import java.io.PrintStream
 import kotlin.streams.toList
 
-interface IO {
-    fun read(reader: BufferedReader): List<Long>
-    fun write(writer: PrintStream, values: List<Long>)
-}
-
-class Integers : IO {
-    override fun read(reader: BufferedReader) = VM.parse(reader)
-
-    override fun write(writer: PrintStream, values: List<Long>) {
-        writer.apply {
-            // ten numbers per line
-            values.forEachIndexed { i, it ->
-                print("$it, ")
-                if (i % 10 == 9) println()
-            }
-            if (values.size % 10 != 0) println()
-        }
-    }
-}
-
-class Ascii : IO {
+class AsciiIO : IO {
     override fun read(reader: BufferedReader): List<Long> = reader.readText()
         .chars()
         .mapToLong { it.toLong() }
@@ -39,19 +19,19 @@ class Ascii : IO {
                 if (permitted(it)) {
                     if (!textMode) {
                         textMode = true
-                        kotlin.io.print("} ")
+                        print("} ")
                     }
-                    kotlin.io.print(it.toInt().toChar())
+                    print(it.toInt().toChar())
                 } else {
                     if (textMode) {
                         textMode = false
-                        kotlin.io.print(" { ")
+                        print(" { ")
                     }
-                    kotlin.io.print("$it, ")
+                    print("$it, ")
                 }
             }
             if (!textMode) {
-                kotlin.io.println("}")
+                println("}")
             }
         }
     }

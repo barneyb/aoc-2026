@@ -78,4 +78,7 @@ Pre-built binaries are not published, so you must create your own.
 
 ## Intcode VM
 
-In the `intcode` directory, you will find a working Intcode machine, with a couple samples.
+In `./intcode` ([README](./intcode/README.md)), you can find an Intcode interpreter, with a couple sample programs.
+
+In `./intcodec` ([README](./intcodec/README.md)), you can find an Intcode assembler, just in case you prefer assembly.
+to lists of integers.  
