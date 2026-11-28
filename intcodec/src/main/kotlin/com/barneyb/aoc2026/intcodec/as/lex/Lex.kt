@@ -1,23 +1,30 @@
-package com.barneyb.aoc2026.intcodec.`as`
+package com.barneyb.aoc2026.intcodec.`as`.lex
 
 import java.io.Reader
 
-class Lex(private val reader: Reader) : Iterator<Token> {
+class Lex(
+    private val reader: Reader,
+    val withNoise: Boolean = false,
+) : Iterator<Token> {
 
-    private var line = 1
-    private var pos = 0
+    var line = 1
+        private set
+    var pos = 0
+        private set
     private var peek: Int? = null
     private var next: Token? = null
 
     override fun next(): Token {
-        hasNext()
+        if (!hasNext()) throw NoSuchElementException()
         next.let {
-            if (it != null) {
-                next = null
-                return it
-            }
+            next = null
+            return it ?: throw NoSuchElementException()
         }
-        throw NoSuchElementException()
+    }
+
+    fun peek(): Token {
+        if (!hasNext()) throw NoSuchElementException()
+        return next ?: throw NoSuchElementException()
     }
 
     override tailrec fun hasNext(): Boolean {
@@ -31,14 +38,22 @@ class Lex(private val reader: Reader) : Iterator<Token> {
                 return hasNext()
             }
             '\t', '\r', ' ' -> return hasNext()
-            '@'             -> At(line, pos)
-            ':'             -> Colon(line, pos)
-            '%'             -> Percent(line, pos)
-            '#'             -> Hash(line, pos)
-            ','             -> Comma(line, pos)
-            ';'             -> comment()
+            '@'             -> TAt(line, pos)
+            ':'             -> TColon(line, pos)
+            '%'             -> TPercent(line, pos)
+            '#'             -> THash(line, pos)
+            ','             -> if (withNoise) TComma(line, pos) else return hasNext()
+            ';'             -> {
+                val c = comment()
+                if (withNoise) c
+                else return hasNext()
+            }
             '\''            -> character()
-            '"'             -> string()
+            '"'             -> {
+                val s = string()
+                if (s.s.isNotEmpty()) s
+                else return hasNext()
+            }
             '-',
             in '0'..'9',
                             -> integer(c)
@@ -51,11 +66,11 @@ class Lex(private val reader: Reader) : Iterator<Token> {
         return true
     }
 
-    private fun comment(): Comment {
-        return Comment(line, pos, readStringWhile { it != '\n' })
+    private fun comment(): TComment {
+        return TComment(line, pos, readStringWhile { it != '\n' })
     }
 
-    private fun integer(c: Char): Integer {
+    private fun integer(c: Char): TInt {
         val start = pos
         var i = if (c == '-') 0 else c.digitToInt().toLong()
         readWhile({ c -> c.isDigit() || c == '_' },
@@ -66,35 +81,47 @@ class Lex(private val reader: Reader) : Iterator<Token> {
                       }
                   })
         if (c == '-') i = -i
-        return Integer(line, start, i)
+        return TInt(line, start, i)
     }
 
-    private fun character(): Chr {
+    private fun character(): TChar {
         val start = pos
         val c = read()
         read().let {
             val c = it.toChar()
             if (c != '\'') throw MalformedCharacterLiteral(line, start, c)
         }
-        return Chr(line, start, c.toChar())
+        return TChar(line, start, c.toChar())
     }
 
-    private fun string(): Str {
+    private fun string(): TString {
         val start = pos
         val s = readStringWhile { it != '"' }
         read().let {
             val c = it.toChar()
             if (c != '"') throw MalformedStringLiteral(line, start, s)
         }
-        return Str(line, start, s)
+        return TString(line, start, s)
     }
 
-    private fun id(c: Char): Id {
+    private fun id(c: Char): Token {
         val start = pos
         val sb = StringBuilder()
         sb.append(c)
         readWhile({ it == '_' || it in 'a'..'z' || it in 'A'..'Z' }, sb::append)
-        return Id(line, start, sb.toString())
+        return when (val s = sb.toString()) {
+            "ADD" -> TOp(line, start, 1)
+            "MUL" -> TOp(line, start, 2)
+            "IN"  -> TOp(line, start, 3)
+            "OUT" -> TOp(line, start, 4)
+            "JNZ" -> TOp(line, start, 5)
+            "JZ"  -> TOp(line, start, 6)
+            "LT"  -> TOp(line, start, 7)
+            "EQ"  -> TOp(line, start, 8)
+            "RB"  -> TOp(line, start, 9)
+            "HLT" -> TOp(line, start, 99)
+            else  -> TId(line, start, s)
+        }
     }
 
     private fun readStringWhile(

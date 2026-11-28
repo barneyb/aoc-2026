@@ -1,5 +1,15 @@
 package com.barneyb.aoc2026.intcodec.`as`
 
+import com.barneyb.aoc2026.intcodec.`as`.lex.Lex
+import com.barneyb.aoc2026.intcodec.`as`.lex.TAt
+import com.barneyb.aoc2026.intcodec.`as`.lex.TChar
+import com.barneyb.aoc2026.intcodec.`as`.lex.TColon
+import com.barneyb.aoc2026.intcodec.`as`.lex.TComment
+import com.barneyb.aoc2026.intcodec.`as`.lex.THash
+import com.barneyb.aoc2026.intcodec.`as`.lex.TId
+import com.barneyb.aoc2026.intcodec.`as`.lex.TInt
+import com.barneyb.aoc2026.intcodec.`as`.lex.TPercent
+import com.barneyb.aoc2026.intcodec.`as`.lex.TString
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
@@ -10,30 +20,30 @@ class LexTest {
     fun comment() {
         val code = "ID 2_34 ; a comment\n" +
                 "@:%#'q'-_5_2id_z\t\t_id\"goat\""
-        val lex = Lex(code.reader())
-        assertEquals(Id(1, 1, "ID"),
+        val lex = Lex(code.reader(), true)
+        assertEquals(TId(1, 1, "ID"),
                      lex.next())
-        assertEquals(Integer(1, 4, 234),
+        assertEquals(TInt(1, 4, 234),
                      lex.next())
-        assertEquals(Comment(1, 9, " a comment"),
+        assertEquals(TComment(1, 9, " a comment"),
                      lex.next())
-        assertEquals(At(2, 1),
+        assertEquals(TAt(2, 1),
                      lex.next())
-        assertEquals(Colon(2, 2),
+        assertEquals(TColon(2, 2),
                      lex.next())
-        assertEquals(Percent(2, 3),
+        assertEquals(TPercent(2, 3),
                      lex.next())
-        assertEquals(Hash(2, 4),
+        assertEquals(THash(2, 4),
                      lex.next())
-        assertEquals(Chr(2, 5, 'q'),
+        assertEquals(TChar(2, 5, 'q'),
                      lex.next())
-        assertEquals(Integer(2, 8, -52),
+        assertEquals(TInt(2, 8, -52),
                      lex.next())
-        assertEquals(Id(2, 13, "id_z"),
+        assertEquals(TId(2, 13, "id_z"),
                      lex.next())
-        assertEquals(Id(2, 19, "_id"),
+        assertEquals(TId(2, 19, "_id"),
                      lex.next())
-        assertEquals(Str(2, 22, "goat"),
+        assertEquals(TString(2, 22, "goat"),
                      lex.next())
         assertFalse(lex.hasNext(),
                     "expected no more tokens")

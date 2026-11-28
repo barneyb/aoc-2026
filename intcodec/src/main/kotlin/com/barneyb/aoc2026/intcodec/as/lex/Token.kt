@@ -1,77 +1,89 @@
-package com.barneyb.aoc2026.intcodec.`as`
+package com.barneyb.aoc2026.intcodec.`as`.lex
 
 sealed interface Token {
     val line: Int
     val pos: Int
 }
 
-data class At(
+data class TAt(
     override val line: Int,
     override val pos: Int,
 ) : Token
 
-data class Colon(
+data class TColon(
     override val line: Int,
     override val pos: Int,
 ) : Token
 
-data class Percent(
+data class TPercent(
     override val line: Int,
     override val pos: Int,
 ) : Token
 
-data class Hash(
+data class THash(
     override val line: Int,
     override val pos: Int,
 ) : Token
 
-data class Comma(
+data class TComma(
     override val line: Int,
     override val pos: Int,
 ) : Token
 
-data class Comment(
+data class TComment(
     override val line: Int,
     override val pos: Int,
     val text: String,
 ) : Token
 
-data class Id(
+data class TOp(
+    override val line: Int,
+    override val pos: Int,
+    val code: Int,
+) : Token
+
+data class TId(
     override val line: Int,
     override val pos: Int,
     val id: String,
 ) : Token
 
-data class Integer(
+data class TInt(
     override val line: Int,
     override val pos: Int,
     val value: Long,
 ) : Token
 
-data class Chr(
+data class TChar(
     override val line: Int,
     override val pos: Int,
     val c: Char,
 ) : Token
 
-data class Str(
+data class TString(
     override val line: Int,
     override val pos: Int,
     val s: String,
 ) : Token
 
+open class LexException(
+    line: Int,
+    pos: Int,
+    msg: String,
+) : RuntimeException("$msg at $line:$pos")
+
 class MalformedCharacterLiteral(
     line: Int,
     pos: Int,
     c: Char,
-) : RuntimeException("Malformed character literal; found '$c' at $line:$pos")
+) : LexException(line, pos, "Malformed character literal; found '$c'")
 
 class MalformedStringLiteral(
     line: Int,
     pos: Int,
     s: String,
-) : RuntimeException("Malformed String literal; found \"$s\" at $line:$pos")
+) : LexException(line, pos, "Malformed String literal; found \"$s\"")
 
-class NonAsciiCodePoint(line: Int, pos: Int, cp: Int) : RuntimeException("Non-ASCII codepoint $cp at $line:$pos")
+class NonAsciiCodePoint(line: Int, pos: Int, cp: Int) : LexException(line, pos, "Non-ASCII codepoint $cp")
 
-class UnknownCharacter(line: Int, pos: Int, c: Char) : RuntimeException("Unknown character '$c' at $line:$pos")
+class UnknownCharacter(line: Int, pos: Int, c: Char) : LexException(line, pos, "Unknown character '$c'")

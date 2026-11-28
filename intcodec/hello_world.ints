@@ -1,0 +1,37 @@
+; .text
+
+    ; main loop
+        OUT @curr                   ; output
+        ADD
+    curr:
+            #72                     ; 'H' to start
+    offset:
+            @first_offset
+            @curr
+        ADD #1, @offset, @offset    ; increment offset
+        JNZ @curr, @zero            ; if not NUL, repeat
+                                    ; could be '#0' rather than '@zero'
+        HLT                         ; woo!
+
+; .data
+
+    greet:
+    hi:
+        "hi"
+        ""                          ; dropped in lex
+    first_offset:
+        29                          ; H -> e
+        7                           ; e -> l
+    zero:
+        0                           ; l -> l
+        3                           ; l -> o
+        -67                         ; o -> COMMA
+        -12                         ; COMMAS -> SPACE
+        'W'                         ; SPACE -> w
+        -8                          ; w -> o
+        3                           ; o -> r
+        -6                          ; r -> l
+        -8                          ; l -> d
+        -67                         ; d -> BANG
+        -23                         ; BANG -> NEWLINE
+        -10                         ; NEWLINE -> NUL
