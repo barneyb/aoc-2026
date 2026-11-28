@@ -20,6 +20,7 @@ tasks.named<JavaExec>("run") {
 }
 
 tasks.register("standalone") {
+    // todo: figure out how to dedupe this with buildSrc
     dependsOn("shadowJar")
     doLast {
         val jarFile = tasks.shadowJar.get().archiveFile.get().asFile

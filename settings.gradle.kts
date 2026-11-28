@@ -5,4 +5,5 @@ rootProject.name = "aoc-2026"
 
 include("intcode")
 include("intcode-vm")
+include("intcodec")
 include("lib")
