@@ -21,11 +21,19 @@ private const val MODE_RELATIVE = 2
 
 class Parse(private val lex: Lex) {
 
+    private val _symbols = mutableMapOf<String, Symbol>()
+    private val _refs = mutableMapOf<String, MutableList<TId>>()
+
     val program: Prog by lazy { program() }
+    val symbols: Map<String, Symbol> = _symbols
 
     private fun program(): Prog {
         val atoms = mutableListOf<PAtom>()
         while (lex.hasNext()) atoms += atom()
+        _refs.forEach { name, refs ->
+            if (name !in _symbols)
+                throw UnknownLabel(refs.first())
+        }
         return Prog(atoms)
     }
 
@@ -47,7 +55,11 @@ class Parse(private val lex: Lex) {
         while (lex.hasNext()) {
             val id = nextIf(TId::class) ?: break
             next(TColon::class)
-            labels += id.id
+            val name = id.id
+            _symbols.put(name, Symbol(id)).also { sym ->
+                sym == null || throw DuplicateLabel(sym.token, id)
+            }
+            labels += name
         }
         return labels
     }
@@ -83,10 +95,12 @@ class Parse(private val lex: Lex) {
             else        -> MODE_POSITION
         }
         return PParam(labels, mode, value())
+            .associateLabels()
     }
 
     private fun valueDatum(labels: List<String>): PDatum {
         return PDatum(labels, value())
+            .associateLabels()
     }
 
     private fun data(labels: List<String>): PData {
@@ -99,13 +113,19 @@ class Parse(private val lex: Lex) {
                      )
                          .map { PLit(it) }
                          .toList())
+            .associateLabels()
     }
 
     private fun value(): PValue {
         return when (val t = next()) {
             is TInt  -> PLit(t.value)
             is TChar -> PLit(t.c.code.toLong())
-            is TAt   -> PRef(next(TId::class).id)
+            is TAt   -> {
+                val id = next(TId::class)
+                _refs.computeIfAbsent(id.id) { mutableListOf() }
+                    .add(id)
+                PRef(id.id)
+            }
             null     -> expected("value")
             else     -> expected("value", t)
         }
@@ -120,6 +140,13 @@ class Parse(private val lex: Lex) {
     datum   ::= { Id ':' } value
     value   ::= '@' Id | Integer ;
     */
+
+    private fun <T : PAtom> T.associateLabels(): T {
+        labels.forEach {
+            symbols[it]!!._atom = this
+        }
+        return this
+    }
 
     private fun peek(): Token? = if (lex.hasNext()) lex.peek() else null
 

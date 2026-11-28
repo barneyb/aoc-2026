@@ -31,7 +31,7 @@ class Intcodec : CoreCliktCommand() {
     override fun run() {
         val outFile = outFile ?: inFile.withExtension(EXT_OUTPUT)
         inFile.bufferedReader().use { reader ->
-            val p = Parse(Lex(reader)).program
+            val p = Parse(Lex(reader))
             outFile.printWriter().use { writer ->
                 Emit(writer).emit(p)
             }
