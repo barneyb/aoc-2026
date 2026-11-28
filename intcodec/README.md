@@ -121,6 +121,6 @@ Literals come in two forms:
 
 1. a decimal integer (e.g., `42`), optionally with "garbage" underscores (e.g., `1_234_567`).
 1. a single-quoted character (e.g., `'e'`), equivalent to its ASCII code.
-1. a double-quoted string (e.g., `"hi"`), equivalent to a series of individual characters.
+1. a double-quoted string (e.g., `"hi"`), equivalent to a series of individual characters, plus a trailing `NUL` / `0`.
 
 No escapes - write the codes yourself.

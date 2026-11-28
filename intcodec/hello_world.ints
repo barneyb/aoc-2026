@@ -4,7 +4,7 @@
         OUT @curr                   ; output
         ADD
     curr:
-            #72                     ; 'H' to start
+            'H'                     ; 'H' to start
     offset:
             @first_offset
             @curr
@@ -18,7 +18,7 @@
     greet:
     hi:
         "hi"
-        ""                          ; dropped in lex
+        empty :""
     first_offset:
         29                          ; H -> e
         7                           ; e -> l

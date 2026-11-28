@@ -11,6 +11,7 @@ import com.barneyb.aoc2026.intcodec.`as`.lex.TOp
 import com.barneyb.aoc2026.intcodec.`as`.lex.TPercent
 import com.barneyb.aoc2026.intcodec.`as`.lex.TString
 import com.barneyb.aoc2026.intcodec.`as`.lex.Token
+import java.util.stream.Stream
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
 
@@ -91,8 +92,12 @@ class Parse(private val lex: Lex) {
     private fun data(labels: List<String>): PData {
         val t = next(TString::class)
         return PData(labels,
-                     t.s.chars()
-                         .mapToObj { PLit(it.toLong()) }
+                     Stream.concat(
+                         t.s.chars()
+                             .mapToObj { it.toLong() },
+                         Stream.of(0)
+                     )
+                         .map { PLit(it) }
                          .toList())
     }
 

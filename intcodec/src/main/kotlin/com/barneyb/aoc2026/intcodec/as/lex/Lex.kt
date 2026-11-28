@@ -49,11 +49,7 @@ class Lex(
                 else return hasNext()
             }
             '\''            -> character()
-            '"'             -> {
-                val s = string()
-                if (s.s.isNotEmpty()) s
-                else return hasNext()
-            }
+            '"'             -> string()
             '-',
             in '0'..'9',
                             -> integer(c)
