@@ -1,0 +1,62 @@
+; // .text
+;
+; // 0: IN @n
+; 3, 34,
+        IN @n
+
+; // 2: @br = @n LT 1
+; 1007, 34, 1, 35,
+        LT @n #1 @br
+
+; // 6: JNZ @br :nonpositive
+; 1005, 35, 30,
+        JNZ @br #@nonpositive
+
+; // 9: @i = @n + 0
+; 1001, 34, 0, 33,
+; CP @n @i
+        ADD @n #0 @i
+
+; # :again // 13: @i = @i - 1
+; 1001, 33, -1, 33,
+    again:
+        ADD @i #-1 @i
+
+; // 17: JZ @i :done
+; 1006, 33, 27,
+        JZ @i #@done
+
+; // 20: @n = @n * @i
+; 2, 34, 33, 34,
+        MUL @n @i @n
+
+; // 24: JNZ @i :again
+; 1005, 33, 13,
+        JNZ @i #@again
+
+; # :done // 27: OUT @n
+; 4, 34,
+    done:
+        OUT @n
+
+; // 29: HALT
+; 99,
+        HLT
+
+; # :nonpositive // 30: OUT 1
+; 104, 1,
+    nonpositive:
+        OUT #1
+
+; // 32: HALT
+; 99
+        HLT
+
+; // .bss
+;
+; # @i // 33
+    i:  0
+; # @n // 34
+    n:  0
+; # @br // 35
+    br: 0

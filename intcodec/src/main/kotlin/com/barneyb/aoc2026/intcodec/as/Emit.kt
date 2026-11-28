@@ -22,6 +22,7 @@ class Emit(
             is PIns   -> {
                 emitter.emit(atom.mode * 100 + atom.opcode)
                 atom.params.forEach { emit(it) }
+                emitter.emitln();
             }
             is PParam -> emit(atom.value)
         }

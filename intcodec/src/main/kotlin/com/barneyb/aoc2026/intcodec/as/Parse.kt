@@ -64,6 +64,7 @@ class Parse(private val lex: Lex) {
             else       -> throw UnknownOpCode(op)
         }
         return PIns(labels, op.code, params)
+            .associateLabels()
     }
 
     private fun rvalue() = param(true)
