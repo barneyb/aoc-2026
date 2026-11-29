@@ -3,13 +3,16 @@ package com.barneyb.aoc2026.intcode.io
 import com.barneyb.aoc2026.intcode.UnsupportedCharacter
 import java.io.BufferedReader
 import java.io.PrintStream
-import kotlin.streams.toList
+import java.util.stream.Stream
 
 class AsciiIO : IO {
-    override fun read(reader: BufferedReader): List<Long> = reader.readText()
-        .chars()
-        .mapToLong { it.toLong() }
-        .peek { if (!permitted(it)) throw UnsupportedCharacter(it) }
+    override fun read(reader: BufferedReader): List<Long> = Stream.concat(
+        reader.readText()
+            .chars()
+            .mapToObj { it.toLong() }
+            .peek { if (!permitted(it)) throw UnsupportedCharacter(it) },
+        Stream.of(-1L)
+    )
         .toList()
 
     override fun write(writer: PrintStream, values: List<Long>) {
