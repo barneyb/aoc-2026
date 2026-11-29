@@ -140,7 +140,7 @@ class VM {
                 _halted = true
                 break
             }
-            else -> throw UnknownOpCode(op)
+            else   -> throw UnknownOpCode(op)
         }
     }
 
