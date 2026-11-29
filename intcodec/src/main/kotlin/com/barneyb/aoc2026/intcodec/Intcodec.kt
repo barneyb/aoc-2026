@@ -32,9 +32,7 @@ class Intcodec : CoreCliktCommand() {
         .help("The source '$EXT_INPUT' file to assemble.")
     private val outFile by argument()
         .file(mustExist = false,
-              canBeDir = false,
-              mustBeReadable = false,
-              mustBeWritable = true)
+              canBeDir = false)
         .help("The target '$EXT_OUTPUT' file to write. Defaults to the input filename, with a '$EXT_OUTPUT' extension.")
         .optional()
 

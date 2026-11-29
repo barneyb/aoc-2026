@@ -260,4 +260,22 @@ class VMTest {
         })
     }
 
+    @Test
+    fun relativeBaseExampleDayNine() {
+        assertEquals(1234, VM().run {
+            load(
+                // set position 1985 to 1234
+                1101, 1200, 34, 1985,
+                // move relative base 0->2000
+                109, 2000,
+                // move relative base 2000->2019
+                109, 19,
+                // output relative base -34 (i.e., 1985)
+                204, -34,
+                // halt
+                99)
+            execute()
+            stdOut()
+        })
+    }
 }

@@ -190,8 +190,7 @@ class VM {
 
     /**
      * I dump out the memory space the program was loaded into, including any
-     * subsequent modifications.
+     * subsequent modifications. Memory beyond the program space is invisible.
      */
-    internal fun programSpace() = program.toList()
-
+    fun programSpace() = program.toList()
 }
