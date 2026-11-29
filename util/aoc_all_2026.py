@@ -1,20 +1,33 @@
 import os
+import re
 import subprocess
 import sys
 import tempfile
 
 
-def java_dir():
+def kotlin_dir():
     return os.path.join(os.path.dirname(__file__), "..")
 
 
-def _gradle(args, input=None):
+def intcode_dir():
+    return os.path.join(os.path.dirname(__file__), "../intcode-2026")
+
+
+def _proc(command, working_dir, input=None):
     return subprocess.run(
-        ["./gradlew", "--quiet", "run", f"--args={args}"],
-        cwd=java_dir(),
+        command,
+        cwd=working_dir,
         input=input,
         text=True,
         capture_output=True,
+    )
+
+
+def _gradle(args, input=None):
+    return _proc(
+        ["./gradlew", "--quiet", ":run", f"--args={args}"],
+        kotlin_dir(),
+        input,
     )
 
 
@@ -42,6 +55,25 @@ def solve(year, day, data):
         elif label == "NANOS :":
             nanos = int(value)
     return part_a, part_b, nanos
+
+
+def support_intcode():
+    _proc(["./install.sh"], intcode_dir())
+    return [(2015, 1)]
+
+
+def solve_intcode(year, day, data):
+    # assemble
+    _proc(["./intcodec", "src/not_quite_lisp.ints", "bin/not_quite_lisp.int"],
+          intcode_dir(),
+          data)
+    # execute
+    proc = _proc(["./intcode", "--ascii", "bin/not_quite_lisp.int"],
+                 intcode_dir(),
+                 data)
+    line = proc.stdout.strip().splitlines()[0]
+    match = re.search(r"^\{ (\d+), (\d+), \}$", line.strip())
+    return int(match.group(1)), int(match.group(2))
 
 
 def main() -> int:
