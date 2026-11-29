@@ -45,6 +45,13 @@ Hello, world!
 I have found other Intcode implementations of `Hello, world!` on the interwebs. You can decide whether this is a good
 one or not.
 
+The assembled Intcode program, wrapped for "readability":
+
+```
+109,12,204,0,109,1,1205,0,2,104,10,99,
+72,101,108,108,111,44,32,119,111,114,108,100,33,0
+```
+
 # Not Quite Lisp?
 
 Fine. It's not a gimme, but it's not out of reach either. Save your input in `not_quite_lisp.input.txt`, assemble, and
@@ -68,8 +75,8 @@ $+
 The assembled Intcode program, wrapped for "readability":
 
 ```
-3,77,1008,77,10,78,1005,78,69,1007,77,0,78,1005,78,69,1001,76,1,76,1008,77,40,
-81,1005,81,37,1008,77,41,81,1005,81,44,1106,0,0,1001,79,1,79,1106,0,48,1001,79,
--1,79,1007,79,0,81,1006,81,0,1007,80,1,81,1006,81,0,1,80,76,80,1106,0,0,4,79,4,
-80,104,10,99
+3,77,1008,77,10,78,1005,78,69,1007,77,0,78,1005,78,69,1001,76,1,76,
+1008,77,40,81,1005,81,37,1008,77,41,81,1005,81,44,1106,0,0,1001,79,1,79,
+1106,0,48,1001,79,-1,79,1007,79,0,81,1006,81,0,1007,80,1,81,1006,81,0,
+1,80,76,80,1106,0,0,4,79,4,80,104,10,99
 ```
