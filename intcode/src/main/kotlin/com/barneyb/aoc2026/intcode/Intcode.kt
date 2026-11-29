@@ -45,25 +45,27 @@ class Intcode : CoreCliktCommand() {
         VM().run {
             load(program)
 
-            val nanos = measureNanoTime {
-                execute()
-                while (running) {
-                    // suspended waiting for input...
-                    System.`in`.bufferedReader().use {
-                        it.whenReady({
-                                         val input = io.read(it)
-                                         if (input.isEmpty()) throw InputRequired()
-                                         stdIn(input)
-                                     })
+            try {
+                val nanos = measureNanoTime {
+                    execute()
+                    while (running) {
+                        // suspended waiting for input...
+                        System.`in`.bufferedReader().use {
+                            it.whenReady({
+                                             val input = io.read(it)
+                                             if (input.isEmpty()) throw InputRequired()
+                                             stdIn(input)
+                                         })
+                        }
                     }
                 }
+                if (dump) System.err.println("[DUMP[${programSpace()}]]")
+                if (timed) System.err.println("[NANOS[$nanos]]")
+            } finally {
+                val out = stdOutList()
+                if (out.isNotEmpty())
+                    io.write(System.out, out)
             }
-
-            val out = stdOutList()
-            if (out.isNotEmpty())
-                io.write(System.out, out)
-            if (dump) System.err.println("[DUMP[${programSpace()}]]")
-            if (timed) System.err.println("[NANOS[$nanos]]")
         }
     }
 }

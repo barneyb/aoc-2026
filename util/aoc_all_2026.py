@@ -57,24 +57,36 @@ def solve(year, day, data):
     return part_a, part_b, nanos
 
 
+intcodes = {
+    (2015, 1): "src/not_quite_lisp.ints",
+    (2017, 1): "src/inverse_captcha.ints",
+}
+
+
 def support_intcode():
     _proc(["./install.sh"], intcode_dir())
-    return [(2015, 1)]
+    return intcodes.keys()
 
 
 def solve_intcode(year, day, data):
+    src = intcodes[(year, day)]
     # assemble
-    _proc(["./intcodec", "src/not_quite_lisp.ints", "bin/not_quite_lisp.int"],
+    _proc(["./intcodec", src, "bin/a.int"],
           intcode_dir(),
           data)
     # execute
-    proc = _proc(["./intcode", "--timed", "--ascii", "bin/not_quite_lisp.int"],
+    proc = _proc(["./intcode", "--timed", "--ascii", "bin/a.int"],
                  intcode_dir(),
                  data)
     line = proc.stdout.strip().splitlines()[0]
     match = re.search(r"^\{ (\d+), (\d+), \}$", line.strip())
-    part_a = int(match.group(1))
-    part_b = int(match.group(2))
+    part_b = None
+    if match:
+        part_a = int(match.group(1))
+        part_b = int(match.group(2))
+    else:
+        match = re.search(r"^\{ (\d+), \}$", line.strip())
+        part_a = int(match.group(1))
     nanos = None
     for line in proc.stderr.strip().splitlines():
         if line[:7] == "[NANOS[":

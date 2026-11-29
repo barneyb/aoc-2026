@@ -1,0 +1,45 @@
+    MUL #'0' #-1 @zero_offset
+    IN @first
+    ADD @first #0 @next
+
+again:
+    ADD @next #0 @curr
+    IN @next
+    EQ @next #10 @cond
+    JNZ @cond #@done
+    LT @next #0 @cond
+    JNZ @cond #@done
+
+        EQ @curr @next @cond
+        JZ @cond #@again
+        ADD @curr @zero_offset @i
+        ADD @i @total @total
+    JZ #0 #@again
+
+done:
+    ADD @first #0 @next
+
+        EQ @curr @next @cond
+        JZ @cond #@exit
+        ADD @curr @zero_offset @i
+        ADD @i @total @total
+
+exit:
+    OUT @total
+    OUT #10
+    HLT
+
+zero_offset:
+    0
+cond:
+    0
+first:
+    0
+curr:
+    0
+next:
+    0
+i:
+    0
+total:
+    0
