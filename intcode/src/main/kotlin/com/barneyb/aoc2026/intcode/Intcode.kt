@@ -12,6 +12,7 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.help
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.file
+import kotlin.system.measureNanoTime
 
 class Intcode : CoreCliktCommand() {
 
@@ -25,6 +26,9 @@ class Intcode : CoreCliktCommand() {
     val dump by option()
         .flag()
         .help("Dump the program space after execution to STDERR")
+    val timed by option()
+        .flag()
+        .help("Output the programs's runtime in nanoseconds to STDERR")
     val program by argument()
         .file(mustExist = true,
               canBeDir = false,
@@ -41,15 +45,17 @@ class Intcode : CoreCliktCommand() {
         VM().run {
             load(program)
 
-            execute()
-            while (running) {
-                // suspended waiting for input...
-                System.`in`.bufferedReader().use {
-                    it.whenReady({
-                                     val input = io.read(it)
-                                     if (input.isEmpty()) throw InputRequired()
-                                     stdIn(input)
-                                 })
+            val nanos = measureNanoTime {
+                execute()
+                while (running) {
+                    // suspended waiting for input...
+                    System.`in`.bufferedReader().use {
+                        it.whenReady({
+                                         val input = io.read(it)
+                                         if (input.isEmpty()) throw InputRequired()
+                                         stdIn(input)
+                                     })
+                    }
                 }
             }
 
@@ -57,6 +63,7 @@ class Intcode : CoreCliktCommand() {
             if (out.isNotEmpty())
                 io.write(System.out, out)
             if (dump) System.err.println("[DUMP[${programSpace()}]]")
+            if (timed) System.err.println("[NANOS[$nanos]]")
         }
     }
 }

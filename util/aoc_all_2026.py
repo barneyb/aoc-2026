@@ -68,12 +68,18 @@ def solve_intcode(year, day, data):
           intcode_dir(),
           data)
     # execute
-    proc = _proc(["./intcode", "--ascii", "bin/not_quite_lisp.int"],
+    proc = _proc(["./intcode", "--timed", "--ascii", "bin/not_quite_lisp.int"],
                  intcode_dir(),
                  data)
     line = proc.stdout.strip().splitlines()[0]
     match = re.search(r"^\{ (\d+), (\d+), \}$", line.strip())
-    return int(match.group(1)), int(match.group(2))
+    part_a = int(match.group(1))
+    part_b = int(match.group(2))
+    nanos = None
+    for line in proc.stderr.strip().splitlines():
+        if line[:7] == "[NANOS[":
+            nanos = int(line[7:].split("]")[0])
+    return part_a, part_b, nanos
 
 
 def main() -> int:
