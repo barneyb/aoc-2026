@@ -1,0 +1,40 @@
+again:
+    IN @char
+    EQ @char #10 @is_eol    ; newline
+    JNZ @is_eol #@done
+    LT @char #0 @is_eol     ; EOL
+    JNZ @is_eol #@done
+
+    ADD @pos #1 @pos
+    EQ @char #'(' @cond
+    JNZ @cond #@up
+    EQ @char #')' @cond
+    JNZ @cond #@down
+    JZ #0 #@again           ; ignore noise
+up:
+    ADD @floor #1 @floor
+    JZ #0 #@part_b
+down:
+    ADD @floor #-1 @floor
+part_b:
+    LT @floor #0 @cond
+    JZ @cond #@again        ; above ground
+    LT @basement #1 @cond
+    JZ @cond #@again        ; already been below
+    ADD @basement, @pos, @basement
+    JZ #0 #@again
+
+done:
+    OUT @floor
+    OUT @basement
+    OUT #10                 ; \n
+    HLT
+
+;; .bss
+
+pos: 0
+char: 0
+is_eol: 0
+floor: 0
+basement: 0
+cond: 0
