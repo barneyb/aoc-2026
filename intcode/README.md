@@ -30,7 +30,7 @@ integer from STDIN and ... wait for it ... prints its factorial. Note that `10` 
 By default, the interpreter treats STDIN and STDOUT as streams of integers, just like a program. This _is_
 Intcode after all. But that's not always convenient, so `--ascii` is available:
 
-* STDIN will be converted to the corresponding ASCII codes, and
+* STDIN will be converted to the corresponding ASCII codes with an extra `-1` (for `EOF`) at the end, and
 * STDOUT will be converted to the corresponding ASCII character.
 
 In both cases, only tab (`9`), newline (`10`), carriage return (`13`), and space (`32`) through tilde (`126`) are

@@ -1,0 +1,8 @@
+    RB #@hi
+again:
+    OUT %0
+    RB #1
+    JNZ %0 #@again
+    OUT #10
+    HLT
+hi: "Hello, world!"

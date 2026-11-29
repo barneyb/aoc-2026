@@ -17,10 +17,11 @@ class AsciiIOTest {
 
         private val readParams = listOf(
             Arguments.of("abc",
-                         listOf(97L, 98, 99)),
+                         listOf(97L, 98, 99, -1)),
             Arguments.of("1, 2, 34",
-                         listOf(49L, 44, 32, 50, 44, 32, 51, 52)),
+                         listOf(49L, 44, 32, 50, 44, 32, 51, 52, -1)),
         )
+
         private val writeParams = listOf(
             Arguments.of(listOf(72L, 105),
                          "Hi"),

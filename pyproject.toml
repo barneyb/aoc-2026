@@ -19,6 +19,8 @@ dependencies = [
 
 [project.entry-points."barneyb_aoc_all.support"]
 kotlin26 = "util.aoc_all_2026:support"
+intcode26 = "util.aoc_all_2026:support_intcode"
 
 [project.entry-points."barneyb_aoc_all.solve"]
 kotlin26 = "util.aoc_all_2026:solve"
+intcode26 = "util.aoc_all_2026:solve_intcode"

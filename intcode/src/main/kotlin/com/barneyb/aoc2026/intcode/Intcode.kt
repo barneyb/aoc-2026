@@ -20,8 +20,11 @@ class Intcode : CoreCliktCommand() {
     }
 
     val ascii: Boolean by option()
-        .flag(default = false)
+        .flag()
         .help("Treat both STDIN and STDOUT as ASCII text, rather than streams of integers")
+    val dump by option()
+        .flag()
+        .help("Dump the program space after execution to STDERR")
     val program by argument()
         .file(mustExist = true,
               canBeDir = false,
@@ -53,6 +56,7 @@ class Intcode : CoreCliktCommand() {
             val out = stdOutList()
             if (out.isNotEmpty())
                 io.write(System.out, out)
+            if (dump) System.err.println("[DUMP[${programSpace()}]]")
         }
     }
 }

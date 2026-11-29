@@ -82,3 +82,6 @@ In `./intcode` ([README](./intcode/README.md)), you can find an Intcode interpre
 
 In `./intcodec` ([README](./intcodec/README.md)), you can find an Intcode assembler, just in case you prefer assembly.
 to lists of integers.  
+
+And the coup de grâce: in `./intcode-2026` ([README](./intcode-2026/README.md)) you can find actual Advent of Code
+solutions which run on the Intcode VM.
