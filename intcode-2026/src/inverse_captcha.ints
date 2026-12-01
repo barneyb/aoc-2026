@@ -1,109 +1,94 @@
-    JZ #0 #@main
-    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
-    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
-    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
-    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
-    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
- ;   0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
- ;   0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
- ;   0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
-
-main:
-    OUT #'<'
-    OUT #@list
-    OUT @list
-    OUT #'>'
-    OUT #'<'
-    OUT #@end
-    OUT @end
-    OUT #'>'
-    OUT #10
-
 read_again:
     IN @digit                       ; read into the end slot
     EQ @digit #10 @cond
     JNZ @cond #@done_reading        ; newline - done!
     LT @digit #0 @cond
     JNZ @cond #@done_reading        ; EOF - done!
-    OUT @digit
-    OUT #' '
-    OUT #'-'
-    OUT #'>'
-    OUT #' '
-    OUT @end
-    OUT #10
+;    OUT @digit
+;    OUT #' '
+;    OUT #'-'
+;    OUT #'>'
+;    OUT #' '
+;    OUT @end
+;    OUT #10
     ADD @digit                      ; add to list
-        #0
+        #-48                        ; ASCII -> int
 end:
         @list
     ADD @end #1 @end                ; increment
     JZ #0 #@read_again              ; repeat
 
 done_reading:
-    OUT #'<'
-    OUT #@list
-    OUT @list
-    OUT #'>'
-    OUT #'<'
-    OUT #@end
-    OUT @end
-    OUT #'>'
-    OUT #10
 
-    ; set up the loop
+    ; set up the loop for part A
     ADD @end #-1 @prev
     ADD #@list #0 @curr
-    JZ #0 #@test
+    JZ #0 #@test_a
 
-again:
+again_a:
     ADD @curr #0 @prev
     ADD @curr #1 @curr
     EQ @curr @end @cond
-    JNZ @cond #@exit_a
+    JNZ @cond #@done_a
 
-test:
-    OUT #'T'
-    OUT @prev
-    OUT #'='
-    OUT #'='
-    OUT @curr
-    OUT #' '
+test_a:
     EQ curr:0 prev:0 @cond
-    OUT @cond
-    OUT #10
-    JZ @cond #@again
+    JZ @cond #@again_a
 
     ADD @curr #0 @i
     ADD i:@i @total @total
+    JZ #0 #@again_a
 
-    ADD @ZERO_OFFSET @total @total
-    OUT #'+'
-    OUT @curr
-    OUT @i
-    OUT #'/'
+done_a:
+    OUT #'A'
+    OUT #':'
+    OUT #' '
     OUT @total
     OUT #10
-    JZ #0 #@again
 
-exit_a:
-    OUT #'A'
+    ; now part B
+    ; find the midpoint - with no division
+    ADD #@list #0 @cntr
+    ADD #@list #0 @mid
+
+midpoint_again:
+    ADD @cntr #2 @cntr
+    ADD @mid #1 @mid
+    LT @cntr @end @cond
+    JNZ @cond #@midpoint_again
+    ADD #0 #0 @total                ; reset
+    ; set up part B's loop
+    ADD #@list #0 @ptr
+    ADD @mid #0 @opp
+    JZ #0 #@test_b
+
+again_b:
+    ADD @ptr #1 @ptr
+    ADD @opp #1 @opp
+    EQ @opp @end @cond
+    JNZ @cond #@done_b
+
+test_b:
+    EQ ptr:0 opp:0 @cond
+    JZ @cond #@again_b
+
+    ADD @ptr #0 @j
+    ADD j:@j @total @total
+    ADD @ptr #0 @k
+    ADD k:@k @total @total
+    JZ #0 #@again_b
+
+done_b:
+    OUT #'B'
     OUT #':'
     OUT #' '
     OUT @total
     OUT #10
     HLT
 
-ZERO_OFFSET:    -48
-
 total:  0
 cond:   0
 digit:  0
-list:   0
-l1:0
-l2:0
-l3:0
-l4:0
-l5:0
-l6:0
-l7:0
-l8:0
+mid:    0
+cntr:   0
+list:   0                           ; MUST be last, it's an unbounded buffer

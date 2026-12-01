@@ -78,15 +78,22 @@ def solve_intcode(year, day, data):
     proc = _proc(["./intcode", "--timed", "--ascii", "bin/a.int"],
                  intcode_dir(),
                  data)
-    line = proc.stdout.strip().splitlines()[0]
-    match = re.search(r"^\{ (\d+), (\d+), \}$", line.strip())
+
+    part_a = None
     part_b = None
-    if match:
-        part_a = int(match.group(1))
-        part_b = int(match.group(2))
-    else:
-        match = re.search(r"^\{ (\d+), \}$", line.strip())
-        part_a = int(match.group(1))
+    for line in proc.stdout.strip().splitlines():
+        match = re.search(r"^AB:  \{ (\d+), (\d+), \}$", line.strip())
+        if match:
+            part_a = int(match.group(1))
+            part_b = int(match.group(2))
+            break
+        match = re.search(r"^A:  \{ (\d+), \}$", line.strip())
+        if match:
+            part_a = int(match.group(1))
+            continue
+        match = re.search(r"^B:  \{ (\d+), \}$", line.strip())
+        if match:
+            part_b = int(match.group(1))
     nanos = None
     for line in proc.stderr.strip().splitlines():
         if line[:7] == "[NANOS[":

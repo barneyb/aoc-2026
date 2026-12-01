@@ -25,6 +25,10 @@ part_b:
     JZ #0 #@again
 
 done:
+    OUT #'A'
+    OUT #'B'
+    OUT #':'
+    OUT #' '
     OUT @floor
     OUT @basement
     OUT #10                 ; \n
