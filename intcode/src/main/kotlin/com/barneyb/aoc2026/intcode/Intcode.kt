@@ -59,7 +59,11 @@ class Intcode : CoreCliktCommand() {
                         }
                     }
                 }
-                if (dump) System.err.println("[DUMP[${programSpace()}]]")
+                if (dump) {
+                    System.err.println("[DUMP[")
+                    IntegersIO().write(System.err, programSpace())
+                    System.err.println("]]")
+                }
                 if (timed) System.err.println("[NANOS[$nanos]]")
             } finally {
                 val out = stdOutList()

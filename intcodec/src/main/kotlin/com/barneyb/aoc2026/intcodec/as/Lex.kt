@@ -104,7 +104,7 @@ class Lex(
         val start = pos
         val sb = StringBuilder()
         sb.append(c)
-        readWhile({ it == '_' || it in 'a'..'z' || it in 'A'..'Z' }, sb::append)
+        readWhile({ it == '_' || it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' }, sb::append)
         return when (val s = sb.toString()) {
             "ADD" -> TOp(line, start, 1)
             "MUL" -> TOp(line, start, 2)

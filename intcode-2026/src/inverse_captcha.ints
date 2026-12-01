@@ -1,45 +1,109 @@
-    MUL #'0' #-1 @zero_offset
-    IN @first
-    ADD @first #0 @next
+    JZ #0 #@main
+    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
+    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
+    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
+    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
+    0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
+ ;   0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
+ ;   0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
+ ;   0 0 0 0 0 0 0 0 0 0    0 0 0 0 0 0 0 0 0 0
+
+main:
+    OUT #'<'
+    OUT #@list
+    OUT @list
+    OUT #'>'
+    OUT #'<'
+    OUT #@end
+    OUT @end
+    OUT #'>'
+    OUT #10
+
+read_again:
+    IN @digit                       ; read into the end slot
+    EQ @digit #10 @cond
+    JNZ @cond #@done_reading        ; newline - done!
+    LT @digit #0 @cond
+    JNZ @cond #@done_reading        ; EOF - done!
+    OUT @digit
+    OUT #' '
+    OUT #'-'
+    OUT #'>'
+    OUT #' '
+    OUT @end
+    OUT #10
+    ADD @digit                      ; add to list
+        #0
+end:
+        @list
+    ADD @end #1 @end                ; increment
+    JZ #0 #@read_again              ; repeat
+
+done_reading:
+    OUT #'<'
+    OUT #@list
+    OUT @list
+    OUT #'>'
+    OUT #'<'
+    OUT #@end
+    OUT @end
+    OUT #'>'
+    OUT #10
+
+    ; set up the loop
+    ADD @end #-1 @prev
+    ADD #@list #0 @curr
+    JZ #0 #@test
 
 again:
-    ADD @next #0 @curr
-    IN @next
-    EQ @next #10 @cond
-    JNZ @cond #@done
-    LT @next #0 @cond
-    JNZ @cond #@done
+    ADD @curr #0 @prev
+    ADD @curr #1 @curr
+    EQ @curr @end @cond
+    JNZ @cond #@exit_a
 
-        EQ @curr @next @cond
-        JZ @cond #@again
-        ADD @curr @zero_offset @i
-        ADD @i @total @total
+test:
+    OUT #'T'
+    OUT @prev
+    OUT #'='
+    OUT #'='
+    OUT @curr
+    OUT #' '
+    EQ curr:0 prev:0 @cond
+    OUT @cond
+    OUT #10
+    JZ @cond #@again
+
+    ADD @curr #0 @i
+    ADD i:@i @total @total
+
+    ADD @ZERO_OFFSET @total @total
+    OUT #'+'
+    OUT @curr
+    OUT @i
+    OUT #'/'
+    OUT @total
+    OUT #10
     JZ #0 #@again
 
-done:
-    ADD @first #0 @next
-
-        EQ @curr @next @cond
-        JZ @cond #@exit
-        ADD @curr @zero_offset @i
-        ADD @i @total @total
-
-exit:
+exit_a:
+    OUT #'A'
+    OUT #':'
+    OUT #' '
     OUT @total
     OUT #10
     HLT
 
-zero_offset:
-    0
-cond:
-    0
-first:
-    0
-curr:
-    0
-next:
-    0
-i:
-    0
-total:
-    0
+ZERO_OFFSET:    -48
+
+total:  0
+cond:   0
+digit:  0
+list:   0
+l1:0
+l2:0
+l3:0
+l4:0
+l5:0
+l6:0
+l7:0
+l8:0
