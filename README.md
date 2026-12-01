@@ -27,7 +27,7 @@ BUILD SUCCESSFUL in 295ms
 Once set up, you can solve [Not Quite Lisp](https://adventofcode.com/2015/day/1) (again, your output will differ):
 
 ```
-% ./gradlew run --args="solve 2015 1"
+% ./gradlew :run --args="solve 2015 1"
 Part A:	321
 Part B:	1234
 Nanos : 99578000
@@ -38,7 +38,7 @@ There's still an `aocd` call behind the curtain, reusing how the solver was sele
 but it's only because of how `aocd` gets invoked:
 
 ```
-% aocd 2015 1 | ./gradlew run --args="solve --pipe 2015 1"
+% aocd 2015 1 | ./gradlew :run --args="solve --pipe 2015 1"
 Part A: 321
 Part B: 1234
 Nanos : 2679208
@@ -48,7 +48,7 @@ Time  : 2.679208ms
 There are other things you can do too:
 
 ```
-% ./gradlew run --args="-h"
+% ./gradlew :run --args="-h"
 Usage: main [<options>] <command> [<args>]...
 
 Options:
@@ -65,7 +65,7 @@ If you aren't interested in touching the sources, a binary can be built with a r
 The *nix entry is shown below, but there's a `.bat` file in the same directory.
 
 ```
-% ./gradlew installDist
+% ./gradlew :installDist
 % cd build/install/aoc-2026/bin
 % ./aoc-2026 solve 2015 1
 Part A:	321

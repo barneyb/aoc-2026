@@ -17,7 +17,7 @@ if [ -z "$YEAR" ] && [ -z "$DAY" ]; then
             echo "There's no dirty puzzle - specify the year and day" >&2
             exit 1
         fi
-    LINE=$(./gradlew --quiet run --args=list | grep "$PUZZLE")
+    LINE=$(./gradlew --quiet :run --args=list | grep "$PUZZLE")
     YEAR=$(echo "$LINE" | cut -f 1)
     DAY=$(echo "$LINE" | cut -f 2 | sed -Ee 's/^0+//')
 elif (( YEAR < DAY )); then
@@ -31,7 +31,7 @@ echo "Verifying..."
 echo "  year: '$YEAR'"
 echo "  day : '$DAY'"
 aocd "$YEAR" "$DAY" \
-    | ./gradlew --quiet run --args="solve -p $YEAR $DAY" \
+    | ./gradlew --quiet :run --args="solve -p $YEAR $DAY" \
     | while IFS= read -r line; do
     echo "$line"
     for PART in A B; do
