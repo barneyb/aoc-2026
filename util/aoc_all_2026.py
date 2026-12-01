@@ -102,15 +102,32 @@ def solve_intcode(year, day, data):
 
 
 def main() -> int:
-    cmd = sys.argv[1]
+    args = sys.argv[1:]
+    if len(args) < 1 or args[0] == "-h" or args[0] == "--help":
+        return help()
+    intcode = False
+    if args[0] == "intcode":
+        intcode = True
+        args = args[1:]
+        if len(args) < 1:
+            return help()
+    cmd = args[0]
     if cmd == "support":
-        print(support())
+        print(support_intcode() if intcode else support())
     elif cmd == "solve":
-        print(solve(int(sys.argv[2]),
-                    int(sys.argv[3]),
-                    sys.argv[4]))
+        if len(args) < 4:
+            return help()
+        y = int(args[1])
+        d = int(args[2])
+        data = args[3]
+        print(solve_intcode(y, d, data) if intcode else solve(y, d, data))
     else:
         return f"Unknown '{cmd}' command"
+
+
+def help():
+    print("Usage: [ intcode ] ( support | solve <year> <day> <input>)")
+    return 0
 
 
 if __name__ == "__main__":
