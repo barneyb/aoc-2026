@@ -7,7 +7,7 @@ DAY="$2"
 
 if [ -z "$YEAR" ] && [ -z "$DAY" ]; then
     PUZZLE=$(git status --porcelain src/main/kotlin \
-        | grep -E '/y.+/d.+\.kt$' \
+        | grep -E '20../d.+\.kt$' \
         | head -n 1 \
         | rev \
         | cut -d / -f 1 \
