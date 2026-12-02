@@ -45,14 +45,33 @@ class FulminatingFarmland : Solver<Any, Any>() {
     )
 
     override fun solveInternal(ctx: Context) = ctx
+        .parse { it.readText().trim() }
         .solveA(::solveA)
+        .solveB(::solveB)
 
     fun solveA(program: String): Long {
         var curr = 'r'
         var dist = 0L
-        for (c in program.trim()) {
+        for (c in program) {
             dist += distances[curr]!![c]!!
             curr = c
+        }
+        return dist
+    }
+
+    fun solveB(program: String): Long {
+        val counts = mutableMapOf<Char, Long>()
+        for (c in program) counts.merge(c, 1, Long::plus)
+        var curr = 'r'
+        var dist = 0L
+        for (c in "rvbgyo") {
+            var cnt = counts[c] ?: continue
+            if (curr != c) {
+                dist += distances[curr]!![c]!!
+                cnt -= 1
+                curr = c
+            }
+            dist += cnt * 6
         }
         return dist
     }

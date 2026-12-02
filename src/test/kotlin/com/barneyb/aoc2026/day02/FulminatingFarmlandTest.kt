@@ -18,4 +18,15 @@ class FulminatingFarmlandTest {
         assertEquals(len,
                      solver.solveA(prog))
     }
+
+    @ParameterizedTest
+    @CsvSource(
+        "rybryb, 32",
+        "vrvbvg, 33",
+        "groovyyoyo, 55",
+        "roygbvroygbvroygbv, 103")
+    fun solveV(prog: String, len: Long) {
+        assertEquals(len,
+                     solver.solveB(prog))
+    }
 }
