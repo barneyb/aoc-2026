@@ -1,5 +1,6 @@
 package com.barneyb.aoc2026.day01
 
+import com.barneyb.aoc2026.AocdConfigured
 import com.barneyb.aoc2026.Examples
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,6 +19,7 @@ class DustyShedTest {
     )
 
     @Test
+    @AocdConfigured
     fun parse() {
         val reader = Examples.of(solver)
             .first()
@@ -40,6 +42,7 @@ class DustyShedTest {
     }
 
     @Test
+    @AocdConfigured
     fun examples() {
         Examples.of(solver).asTest()
     }
