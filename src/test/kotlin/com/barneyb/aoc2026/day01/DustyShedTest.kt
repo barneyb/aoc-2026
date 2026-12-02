@@ -10,12 +10,12 @@ class DustyShedTest {
     val solver = DustyShed()
 
     private val ids: Ids = listOf(
-        55L,
-        45,
-        78,
-        76,
-        43,
-        57,
+        "55",
+        "45",
+        "78",
+        "76",
+        "43",
+        "57",
     )
 
     @Test

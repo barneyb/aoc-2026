@@ -8,7 +8,7 @@ import java.io.BufferedReader
  * I represent a list of container ids, ordered from least to most common.
  * Ties are broken arbitrarily.
  */
-internal typealias Ids = List<Long>;
+internal typealias Ids = List<String>;
 
 /**
  * A _much_ slower version of:
@@ -25,10 +25,9 @@ class DustyShed : Solver<Any, Any>() {
         .solveB(::solveB)
 
     internal fun parse(reader: BufferedReader): Ids {
-        val hist = mutableMapOf<Long, Long>()
+        val hist = mutableMapOf<String, Long>()
         // (aocd 2026 1
         reader.lines()
-            .map { it.toLong() }
             // | sort | uniq -c
             .forEach { hist.merge(it, 1, Long::plus) }
         return hist.entries
@@ -44,6 +43,7 @@ class DustyShed : Solver<Any, Any>() {
             // r | head -n 3
             .takeLast(3)
             // ; echo '**p') | dc
+            .map(String::toLong)
             .reduce(Long::times)
     }
 
@@ -51,6 +51,8 @@ class DustyShed : Solver<Any, Any>() {
         return ids
             // | head -n 3
             .take(3)
+            // ; echo '**p') | dc
+            .map(String::toLong)
             .reduce(Long::times)
     }
 }
