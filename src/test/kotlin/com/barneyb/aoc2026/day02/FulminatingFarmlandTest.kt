@@ -16,7 +16,7 @@ class FulminatingFarmlandTest {
         "vvvvvv, 35")
     fun solveA(prog: String, len: Long) {
         assertEquals(len,
-                     solver.solveA(prog))
+                     solver.solveA(solver.parse(prog)))
     }
 
     @ParameterizedTest
@@ -25,8 +25,8 @@ class FulminatingFarmlandTest {
         "vrvbvg, 33",
         "groovyyoyo, 55",
         "roygbvroygbvroygbv, 103")
-    fun solveV(prog: String, len: Long) {
+    fun solveB(prog: String, len: Long) {
         assertEquals(len,
-                     solver.solveB(prog))
+                     solver.solveB(solver.parse(prog)))
     }
 }

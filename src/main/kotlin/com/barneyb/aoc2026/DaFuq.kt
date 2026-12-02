@@ -1,3 +1,8 @@
 package com.barneyb.aoc2026
 
-class DaFuq : IllegalStateException()
+class DaFuq(msg: String) : IllegalStateException(msg) {
+    constructor() : this("da fuq?!")
+}
+
+fun daFuq(): Nothing = throw DaFuq()
+fun daFuq(msg: String): Nothing = throw DaFuq(msg)
