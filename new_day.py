@@ -82,11 +82,16 @@ import com.barneyb.aoc2026.cmd.Context
 
 class {name} : Solver<Any, Any>() {{
 
+    typealias Model = String;
+
     override fun solveInternal(ctx: Context) = ctx
 //        .parse {{ it.lines().toList() }}
         .solveA(::solveA)
+//        .solveB(::solveB)
 
-    fun solveA(input: String) = input.length
+    fun solveA(model: Model) = model.length
+    
+//    fun solveB(model: Model) = model.length
 
 }}
 
@@ -113,6 +118,18 @@ class {name}Test {{
         assertEquals(len,
                      solver.solveA(str))
     }}
+
+//    fun solveB() {{
+//        assertEquals(4,
+//                     solver.solveB("goat"))
+//    }}
+
+
+//    @Test
+//    @AocdConfigured
+//    fun examples() {{
+//        Examples.of(solver).asTest()
+//    }}
 
 }}
 """)
