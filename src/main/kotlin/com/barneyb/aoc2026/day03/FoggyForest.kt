@@ -34,9 +34,9 @@ class FoggyForest : Solver<Any, Any>() {
         }
 
         fun isTree(x: Int, y: Int): Boolean {
-            if (x !in 0..<width) daFuq("$x is out of bounds for $width")
-            if (y !in 0..<height) daFuq("$y is out of bounds for $height")
-            return (y * width + x) in trees
+            return x in 0..<width
+                    && y in 0..<height
+                    && (y * width + x) in trees
         }
 
         override fun iterator(): Iterator<Tree> {
@@ -56,22 +56,42 @@ class FoggyForest : Solver<Any, Any>() {
     override fun solveInternal(ctx: Context) = ctx
         .parse { Model.from(it) }
         .solveA(::solveA)
-//        .solveB(::solveB)
+        .solveB(::solveB)
 
     fun solveA(model: Model): Int {
         var squares = 0
         for ((x, y) in model) {
-            for (d in minOf(x, y) downTo 1)
+            // every possible size w/ this as the bottom-right corner
+            for (d in minOf(x, y) downTo 1) {
+                // are top-right, bottom-left, and top-left all trees?
                 if (model.isTree(x, y - d) && model.isTree(x - d, y) && model.isTree(x - d, y - d)) {
 //                    println("  square ($d) w/ ($x, ${y - d}), (${x - d}, $y), and (${x - d}, ${y - d})")
                     squares += 1
                 }
+            }
         }
         return squares
     }
 
-//    fun solveB(model: Model) = model.length
-
+    fun solveB(model: Model): Int {
+        var squares = 0
+        for ((x, y) in model) {
+            // every possible size w/ this as a bottom corner, except bottom-left
+            for (d in maxOf(x, y) downTo 1) {
+                // are top-right, bottom-left, and top-left all trees?
+                val upper = minOf(d, x)
+                val lower = maxOf(1, d - y)
+                for (dx in upper downTo lower) {
+                    val dy = d - dx
+                    if (!model.isTree(x - dx, y - dy)) continue // bottom-left
+                    if (!model.isTree(x - dx + dy, y - dx - dy)) continue // top-left
+                    if (!model.isTree(x + dy, y - dx)) continue // top-right
+                    squares += 1
+                }
+            }
+        }
+        return squares
+    }
 }
 
 fun main() {

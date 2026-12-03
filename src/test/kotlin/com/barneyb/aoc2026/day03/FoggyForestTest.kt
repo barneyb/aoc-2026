@@ -37,9 +37,42 @@ class FoggyForestTest {
                      solver.solveA(Model.from(str.reader().buffered())))
     }
 
-//    fun solveB() {
-//        assertEquals(4,
-//                     solver.solveB("goat"))
-//    }
-
+    @ParameterizedTest
+    @CsvSource("'.#...\n" +
+                       "....#\n" +
+                       ".....\n" +
+                       "#....\n" +
+                       "...#.\n', 1",
+               "'#..#..#\n" +
+                       ".......\n" +
+                       ".......\n" +
+                       "#..#..#\n" +
+                       ".......\n" +
+                       ".......\n" +
+                       "#..#..#\n', 6",
+               "'..#....\n" +
+                       "....#..\n" +
+                       ".#....#\n" +
+                       "...#...\n" +
+                       "#....#.\n" +
+                       "..#....\n" +
+                       "....#..\n', 6",
+               "'#.###\n" +
+                       ".##.#\n" +
+                       "##.##\n" +
+                       ".#.#.\n" +
+                       ".##.#\n', 5",
+               "'#######\n" +
+                       "#######\n" +
+                       "#######\n" +
+                       "#######\n" +
+                       "#######\n" +
+                       "#######\n" +
+                       "#######\n', 196"
+    )
+    fun solveB(str: String, len: Int) {
+        println(str)
+        assertEquals(len,
+                     solver.solveB(Model.from(str.reader().buffered())))
+    }
 }
