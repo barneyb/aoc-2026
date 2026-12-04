@@ -16,7 +16,7 @@ class PerilousPier : Solver<Any, Any>() {
                 .toList()
         }
         .solveA(::solveA)
-//        .solveB(::solveB)
+        .solveB(::solveB)
 
     fun solveA(model: Model) = model.map(::instructionLen).sum()
 
@@ -36,8 +36,7 @@ class PerilousPier : Solver<Any, Any>() {
         daFuq("no length worked for '$code'?!")
     }
 
-//    fun solveB(model: Model) = model.length
-
+    fun solveB(model: Model) = instructionLen(model.joinToString(""))
 }
 
 fun main() {
