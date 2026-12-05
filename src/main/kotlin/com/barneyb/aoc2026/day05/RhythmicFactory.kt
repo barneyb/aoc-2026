@@ -9,7 +9,9 @@ class RhythmicFactory : Solver<Any, Any>() {
         fun press(display: Int): Int
     }
 
-    data class Num(val a: Int) : Button {
+    interface FromZero
+
+    data class Num(val a: Int) : Button, FromZero {
         override fun press(display: Int) = display * 10 + a
     }
 
@@ -21,7 +23,7 @@ class RhythmicFactory : Solver<Any, Any>() {
         override fun press(display: Int) = display / a
     }
 
-    data class Swap(val a: Int, val b: Int) : Button {
+    data class Swap(val a: Int, val b: Int) : Button, FromZero {
         override fun press(display: Int): Int = display.toString()
             .replace(a.toString(), b.toString())
             .toInt()
@@ -51,11 +53,12 @@ class RhythmicFactory : Solver<Any, Any>() {
                 '/'  -> Div(btn.substring(1).toInt())
                 'o'  -> Oct
                 'b'  -> Bksp
-                else -> if (btn.contains(">")) {
+                else -> {
                     val i = btn.indexOf('>')
-                    Swap(btn.substring(0, i - 1).toInt(),
-                         btn.substring(i + 1).toInt())
-                } else Num(btn.toInt())
+                    if (i < 0) Num(btn.toInt())
+                    else Swap(btn.substring(0, i - 1).toInt(),
+                              btn.substring(i + 1).toInt())
+                }
             }
         }
         return result
@@ -64,7 +67,7 @@ class RhythmicFactory : Solver<Any, Any>() {
     fun solveA(model: Model): Int {
         val values = mutableSetOf(0)
         for (btn in model) {
-            if (btn is Num || btn is Swap) {
+            if (btn is FromZero) {
                 val a = btn.press(0)
                 values += a
                 for (btn in model) {
