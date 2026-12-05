@@ -68,15 +68,9 @@ class RhythmicFactoryTest {
                      solver.solveA(model))
     }
 
-//    fun solveB() {
-//        assertEquals(4,
-//                     solver.solveB("goat"))
-//    }
-
-//    @Test
-//    @AocdConfigured
-//    fun examples() {
-//        Examples.of(solver).asTest()
-//    }
-
+    @Test
+    fun solveB() {
+        assertEquals(35332647,
+                     solver.solveB(model))
+    }
 }

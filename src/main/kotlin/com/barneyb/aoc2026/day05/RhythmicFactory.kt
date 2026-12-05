@@ -40,7 +40,7 @@ class RhythmicFactory : Solver<Any, Any>() {
     override fun solveInternal(ctx: Context) = ctx
         .parse { parse(it.readLine()) }
         .solveA(::solveA)
-//        .solveB(::solveB)
+        .solveB(::solveB)
 
     fun parse(input: String): List<Button> {
         val result = mutableListOf<Button>()
@@ -79,8 +79,21 @@ class RhythmicFactory : Solver<Any, Any>() {
         return values.sum()
     }
 
-//    fun solveB(model: Model) = model.length
-
+    fun solveB(model: Model): Int {
+        val values = mutableSetOf<Int>()
+        val queue = ArrayDeque<Int>()
+        queue.add(0)
+        while (queue.isNotEmpty()) {
+            val curr = queue.removeFirst()
+            if (!values.add(curr)) continue
+            for (btn in model) {
+                val next = btn.press(curr)
+                if (next <= 9999 && next !in values)
+                    queue += next
+            }
+        }
+        return values.sum()
+    }
 }
 
 fun main() {
