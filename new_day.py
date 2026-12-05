@@ -82,7 +82,7 @@ import com.barneyb.aoc2026.cmd.Context
 
 class {name} : Solver<Any, Any>() {{
 
-    typealias Model = String;
+    typealias Model = String
 
     override fun solveInternal(ctx: Context) = ctx
 //        .parse {{ it.lines().toList() }}
