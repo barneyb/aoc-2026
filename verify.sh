@@ -20,6 +20,9 @@ if [ -z "$YEAR" ] && [ -z "$DAY" ]; then
     LINE=$(./gradlew --quiet :run --args=list | grep "$PUZZLE")
     YEAR=$(echo "$LINE" | cut -f 1)
     DAY=$(echo "$LINE" | cut -f 2 | sed -Ee 's/^0+//')
+elif [ -z "$DAY" ]; then
+    DAY=$YEAR
+    YEAR=2026
 elif (( YEAR < DAY )); then
     # flip 'em around
     t=$YEAR
