@@ -3,6 +3,7 @@ package com.barneyb.aoc2026.day01
 import com.barneyb.aoc2026.Solver
 import com.barneyb.aoc2026.cmd.Context
 import java.io.BufferedReader
+import java.util.stream.Collectors
 
 /**
  * I represent a list of container ids, ordered from least to most common.
