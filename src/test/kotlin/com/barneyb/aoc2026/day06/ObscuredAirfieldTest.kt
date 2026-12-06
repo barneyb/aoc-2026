@@ -1,5 +1,6 @@
 package com.barneyb.aoc2026.day06
 
+import com.barneyb.aoc2026.day06.ObscuredAirfield.Pt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -39,15 +40,31 @@ class ObscuredAirfieldTest {
                      solver.solveA(MODEL))
     }
 
-//    fun solveB() {
-//        assertEquals(4,
-//                     solver.solveB("goat"))
-//    }
+    @Test
+    fun coords() {
+        assertEquals(mapOf(
+            2 to Pt(0, 0),
+            9 to Pt(1, 0),
+            4 to Pt(2, 0),
+            5 to Pt(0, 1),
+            6 to Pt(1, 1),
+            1 to Pt(2, 1),
+            7 to Pt(0, 2),
+            8 to Pt(1, 2),
+            3 to Pt(2, 2),
+        ),
+                     solver.buildCoordinates(MODEL))
+    }
 
-//    @Test
-//    @AocdConfigured
-//    fun examples() {
-//        Examples.of(solver).asTest()
-//    }
-
+    @Test
+    fun solveB() {
+        assertEquals(Pt(12, 22),
+                     solver.solveB(
+                         MODEL,
+                         Pt(11, 20),
+                         Pt(10, 22),
+                         Pt(12, 20),
+                         7
+                     ))
+    }
 }
