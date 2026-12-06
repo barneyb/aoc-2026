@@ -9,7 +9,7 @@ import java.util.stream.Collectors
  * I represent a list of container ids, ordered from least to most common.
  * Ties are broken arbitrarily.
  */
-internal typealias Ids = List<String>;
+internal typealias Ids = List<String>
 
 /**
  * A _much_ slower version of:
