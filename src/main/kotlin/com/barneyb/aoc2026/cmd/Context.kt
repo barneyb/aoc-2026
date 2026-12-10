@@ -112,7 +112,8 @@ data class ParsedContext<M : Any, A : Any, B : Any>(
 
     override fun <Alt : Any> solveB(solver: (M) -> Alt): WithB<M, A, Alt> {
         val partB = solver(model)
-        log(Type.PART_B, partB)
+        if (partB !is String || partB.isNotBlank())
+            log(Type.PART_B, partB)
         return ParsedContext(
             model,
             out,
@@ -125,7 +126,8 @@ data class ParsedContext<M : Any, A : Any, B : Any>(
     override fun <AltA : Any, AltB : Any> solveBoth(solver: (M) -> Pair<AltA, AltB>): WithResult<AltA, AltB> {
         val (partA, partB) = solver(model)
         log(Type.PART_A, partA)
-        logBare(Type.PART_B, partB)
+        if (partB !is String || partB.isNotBlank())
+            logBare(Type.PART_B, partB)
         return ParsedContext(
             model,
             out,
