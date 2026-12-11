@@ -33,10 +33,6 @@ def _gradle(args, input=None):
 
 def support():
     proc = _gradle("list")
-    return support2026(proc)
-
-
-def support2026(proc) -> Any:
     return [(int(y), int(d))
             for (y, d) in [line.split('\t')[:2]
                            for line in proc.stdout.strip().splitlines()]]
@@ -105,55 +101,32 @@ def solve_intcode(year, day, data):
     return part_a, part_b, nanos
 
 
-def _claude(args, input=None):
-    return _proc(["./goatlog.py", *args], "/private/tmp/goatlog", input)
-
-
-def support_claude():
-    proc = _claude(["list"])
-    return support2026(proc)
-
-
-def solve_claude(year, day, data):
-    proc = _claude(["run", str(year), str(day)], data)
-    if proc.returncode != 0:
-        return None, None, None
-    (part_a, part_b, nanos) = proc.stdout.splitlines()[:3]
-    return part_a or None, part_b or None, int(nanos)
-
-
-modes = {
-    "intcode": (support_intcode, solve_intcode),
-    "claude": (support_claude, solve_claude),
-}
-
-
 def main() -> int:
     args = sys.argv[1:]
     if len(args) < 1 or args[0] == "-h" or args[0] == "--help":
         return help()
-    (do_support, do_solve) = (support, solve)
-    if args[0] in modes:
-        (do_support, do_solve) = modes[args[0]]
+    intcode = False
+    if args[0] == "intcode":
+        intcode = True
         args = args[1:]
         if len(args) < 1:
             return help()
     cmd = args[0]
     if cmd == "support":
-        print(do_support())
+        print(support_intcode() if intcode else support())
     elif cmd == "solve":
         if len(args) < 4:
             return help()
         y = int(args[1])
         d = int(args[2])
         data = args[3]
-        print(do_solve(y, d, data))
+        print(solve_intcode(y, d, data) if intcode else solve(y, d, data))
     else:
         return f"Unknown '{cmd}' command"
 
 
 def help():
-    print("Usage: [ intcode | claude ] ( support | solve <year> <day> <input>)")
+    print("Usage: [ intcode ] ( support | solve <year> <day> <input>)")
     return 0
 
 
