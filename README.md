@@ -59,6 +59,16 @@ Commands:
   solve  Run a specific solver, then print its answers and timing info.
 ```
 
+Finally, `aocd` has an example parser inside, so you can get the example inputs and answers. You'll want to update to
+get the latest version with the proper coordinates:
+
+```
+# in a venv
+pip install --upgrade aocd-example-parser
+# with a system install
+PIP_REQUIRE_VIRTUALENV="" pip install --break-system-packages --upgrade aocd-example-parser
+```
+
 ## Building for Distribution
 
 If you aren't interested in touching the sources, a binary can be built with a rather more graceful CLI than Gradle's.
