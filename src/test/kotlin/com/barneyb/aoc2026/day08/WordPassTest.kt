@@ -1,6 +1,10 @@
 package com.barneyb.aoc2026.day08
 
+import com.barneyb.aoc2026.AocdConfigured
+import com.barneyb.aoc2026.Examples
 import com.barneyb.aoc2026.day08.WordPass.Model
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -26,15 +30,31 @@ Password length: 8
                      solver.solveA(model))
     }
 
-//    fun solveB() {
-//        assertEquals(4,
-//                     solver.solveB("goat"))
-//    }
+    @Test
+    fun solveB() {
+        assertEquals("edebcaac",
+                     solver.solveB(model))
+    }
 
-//    @Test
-//    @AocdConfigured
-//    fun examples() {
-//        Examples.of(solver).asTest()
-//    }
+    @ParameterizedTest
+    @CsvSource(
+        "1, a",
+        "3, c",
+        "5, e",
+        "5, e",
+        "7, c",
+        "18, c",
+        "64, c",
+        "100000000000061, d",
+    )
+    fun ithChar(i: Long, expected: Char) {
+        assertEquals(expected,
+                     solver.ithChar("abcde", i))
+    }
 
+    @Test
+    @AocdConfigured
+    fun examples() {
+        Examples.of(solver).asTest()
+    }
 }
