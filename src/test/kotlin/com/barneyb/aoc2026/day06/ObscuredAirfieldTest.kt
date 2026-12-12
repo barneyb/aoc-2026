@@ -1,6 +1,9 @@
 package com.barneyb.aoc2026.day06
 
+import com.barneyb.aoc2026.AocdConfigured
+import com.barneyb.aoc2026.Examples
 import com.barneyb.aoc2026.day06.ObscuredAirfield.Pt
+import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -66,5 +69,12 @@ class ObscuredAirfieldTest {
                          Pt(12, 20),
                          7
                      ))
+    }
+
+    @Ignore("requires extra data")
+    @Test
+    @AocdConfigured
+    fun examples() {
+        Examples.of(solver).asTest()
     }
 }

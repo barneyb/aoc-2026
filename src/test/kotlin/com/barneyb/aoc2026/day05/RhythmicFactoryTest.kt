@@ -1,5 +1,7 @@
 package com.barneyb.aoc2026.day05
 
+import com.barneyb.aoc2026.AocdConfigured
+import com.barneyb.aoc2026.Examples
 import com.barneyb.aoc2026.day05.RhythmicFactory.Bksp
 import com.barneyb.aoc2026.day05.RhythmicFactory.Div
 import com.barneyb.aoc2026.day05.RhythmicFactory.Mult
@@ -72,5 +74,11 @@ class RhythmicFactoryTest {
     fun solveB() {
         assertEquals(35332647,
                      solver.solveB(model))
+    }
+
+    @Test
+    @AocdConfigured
+    fun examples() {
+        Examples.of(solver).asTest()
     }
 }

@@ -1,8 +1,11 @@
 package com.barneyb.aoc2026.day03
 
+import com.barneyb.aoc2026.AocdConfigured
+import com.barneyb.aoc2026.Examples
 import com.barneyb.aoc2026.day03.FoggyForest.Model
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FoggyForestTest {
@@ -74,5 +77,11 @@ class FoggyForestTest {
         println(str)
         assertEquals(len,
                      solver.solveB(Model.from(str.reader().buffered())))
+    }
+
+    @Test
+    @AocdConfigured
+    fun examples() {
+        Examples.of(solver).asTest()
     }
 }

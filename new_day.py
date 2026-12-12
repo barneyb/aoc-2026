@@ -103,8 +103,11 @@ fun main() {{
 add_file(Path(re.sub(r'/main/', "/test/", root), dir, f"{name}Test.kt"), f"""\
 package com.barneyb.aoc2026.{pkg}
 
+import com.barneyb.aoc2026.AocdConfigured
+import com.barneyb.aoc2026.Examples
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class {name}Test {{
@@ -119,17 +122,11 @@ class {name}Test {{
                      solver.solveA(str))
     }}
 
-//    fun solveB() {{
-//        assertEquals(4,
-//                     solver.solveB("goat"))
-//    }}
-
-
-//    @Test
-//    @AocdConfigured
-//    fun examples() {{
-//        Examples.of(solver).asTest()
-//    }}
+    @Test
+    @AocdConfigured
+    fun examples() {{
+        Examples.of(solver).asTest()
+    }}
 
 }}
 """)
