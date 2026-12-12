@@ -1,5 +1,7 @@
 package com.barneyb.aoc2026.day07
 
+import com.barneyb.aoc2026.AocdConfigured
+import com.barneyb.aoc2026.Examples
 import com.barneyb.aoc2026.day07.LavaFlows.At
 import com.barneyb.aoc2026.day07.LavaFlows.Between
 import com.barneyb.aoc2026.day07.LavaFlows.From
@@ -49,10 +51,9 @@ D is between E and B
 //                     solver.solveB("goat"))
 //    }
 
-//    @Test
-//    @AocdConfigured
-//    fun examples() {
-//        Examples.of(solver).asTest()
-//    }
-
+    @Test
+    @AocdConfigured
+    fun examples() {
+        Examples.of(solver).asTest()
+    }
 }
