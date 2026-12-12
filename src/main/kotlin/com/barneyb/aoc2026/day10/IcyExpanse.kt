@@ -4,6 +4,7 @@ import com.barneyb.aoc2026.Solver
 import com.barneyb.aoc2026.cmd.Context
 import com.barneyb.aoc2026.daFuq
 import java.io.BufferedReader
+import kotlin.time.measureTime
 
 private const val PATH = '.'
 private const val ROBOT = '@'
@@ -58,7 +59,7 @@ class IcyExpanse : Solver<Any, Any>() {
     override fun solveInternal(ctx: Context) = ctx
         .parse(::parse)
         .solveA(::solveA)
-//        .solveB(::solveB)
+        .solveB(::solveB)
 
     fun parse(reader: BufferedReader): List<Region> {
         val regions = mutableListOf<Region>()
@@ -108,8 +109,48 @@ class IcyExpanse : Solver<Any, Any>() {
         daFuq("Couldn't find a shelter?!")
     }
 
-//    fun solveB(model: Model) = model.length
+    fun solveB(model: Model): Long {
+        // My second region (12 bots) runs the naive implementation out of heap,
+        // while the other regions take a total of ~16 seconds. The third region
+        // (5 bots) takes over 13 seconds of it.
+        return model.mapIndexed { i, it ->
+            if (it.robots.size > 5) {
+                println("skip region $i (${it.robots.size} robots is too many)")
+                return@mapIndexed 1
+            }
+            var steps = -1L
+            val dur = measureTime {
+                steps = solveBRegion(it)
+            }
+            println("Region $i: $steps in $dur")
+            steps
+        }
+            .reduce(Long::times)
+    }
 
+    fun solveBRegion(region: Region): Long {
+        data class State(val at: List<Pt>, val steps: Long)
+
+        val queue = ArrayDeque<State>()
+        queue += State(region.robots.toList(), 0)
+        val visited = mutableSetOf<List<Pt>>()
+        while (queue.isNotEmpty()) {
+            val (at, steps) = queue.removeFirst()
+            if (!visited.add(at)) continue
+            val nextSteps = steps + 1
+            for (raw in listOf(at.map(Pt::north),
+                               at.map(Pt::east),
+                               at.map(Pt::south),
+                               at.map(Pt::west))) {
+                // undo any move where the bot left the path
+                val ps = raw.mapIndexed { i, it -> if (region[it] == PATH) it else at[i] }
+                if (ps == at) continue
+                if (region.shelters.containsAll(ps)) return nextSteps
+                queue += State(ps, nextSteps)
+            }
+        }
+        daFuq("Couldn't find simultaneous shelters?!")
+    }
 }
 
 fun main() {
