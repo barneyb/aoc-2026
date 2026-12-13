@@ -7,9 +7,12 @@ class Examples(
     private val examples: List<Example>,
 ) : List<Example> by examples {
     companion object {
+        private val cache = mutableMapOf<Int, Examples>()
 
         fun of(solver: Solver<Any, Any>) =
-            Examples(solver, loadAocdExamples(solver.year, solver.day))
+            cache.computeIfAbsent(solver.year * 100 + solver.day) {
+                Examples(solver, loadAocdExamples(it / 100, it % 100))
+            }
     }
 
     fun asTest() {

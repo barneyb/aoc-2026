@@ -9,7 +9,9 @@ fun <T> withAocdInput(year: Int, day: Int, work: (BufferedReader) -> T): T =
         .inputReader()
         .use { it.whenReady(work, "No input from `aocd` - is your token set up correctly?") }
 
-data class Example(val input: String, val a: String?, val b: String?)
+data class Example(val input: String, val a: String?, val b: String?) {
+    val reader get() = input.reader().buffered()
+}
 
 private enum class Mode {
     SKIP,
