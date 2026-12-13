@@ -127,7 +127,11 @@ class LavaFlows : Solver<Any, Any>() {
         return result
     }
 
-    fun solve(model: Model, name: String) = model.locationOf(name) ?: daFuq("Couldn't find the '$name'.")
+    fun solve(model: Model, name: String): Pt {
+        val loc = model.locationOf(name) ?: daFuq("Couldn't find the '$name'.")
+//        graphviz(model, name)
+        return loc
+    }
 
     private fun Model.locationOf(name: String) = locationOf(name, mutableMapOf())
 
@@ -160,6 +164,7 @@ class LavaFlows : Solver<Any, Any>() {
         return null
     }
 
+    @Suppress("unused")
     private fun graphviz(model: Model, start: String): Pt {
         File("src/main/resources/lava_07_$start.dot").bufferedWriter().use { writer ->
             PrintWriter(writer).use { out ->
@@ -170,9 +175,9 @@ class LavaFlows : Solver<Any, Any>() {
                 while (queue.isNotEmpty()) {
                     val name = queue.removeFirst()
                     if (!visited.add(name)) continue
-                    val loc = model.locationOf(name)
-                    if (loc != null) {
-                        out.println("$name [style=filled fillcolor=lime label=\"$name\\n(${loc.answer})\"]")
+                    // this is just ridiculous.
+                    model.locationOf(name).let {
+                        if (it != null) out.println("$name [style=filled fillcolor=lime label=\"$name\\n(${it.answer})\"]")
                     }
                     (model[name] ?: emptyList()).forEach { ins ->
                         when (ins) {

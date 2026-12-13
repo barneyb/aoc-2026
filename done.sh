@@ -21,5 +21,6 @@ fi
 ./gradlew test
 git checkout master
 git merge --no-edit "$BRANCH"
+git branch -d "$BRANCH"
 ./gradlew test
 git push
