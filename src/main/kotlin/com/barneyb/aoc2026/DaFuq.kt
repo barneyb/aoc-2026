@@ -5,4 +5,4 @@ class DaFuq(msg: String) : IllegalStateException(msg) {
 }
 
 fun daFuq(): Nothing = throw DaFuq()
-fun daFuq(msg: String): Nothing = throw DaFuq(msg)
+fun daFuq(msg: Any?): Nothing = throw DaFuq(msg.toString())
