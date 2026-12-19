@@ -146,7 +146,8 @@ class PeacefulParlor : Solver<Any, Any>() {
 
         fun removeEdge(pos: Pos, heading: Heading) {
             (_adjacent[pos] ?: daFuq("No trace at $pos?!"))
-                .remove(heading) || daFuq("No $heading edge from $pos?!")
+                .remove(heading)
+                    || daFuq("No $heading edge from $pos?!")
         }
 
         override fun toString(): String {
@@ -166,7 +167,7 @@ class PeacefulParlor : Solver<Any, Any>() {
     override fun solveInternal(ctx: Context) = ctx
         .parse(::parse)
         .solveA(::solveA)
-//        .solveB(::solveB)
+        .solveB(::solveB)
 
     fun parse(reader: BufferedReader): Graph {
         val graph = Graph()
@@ -197,15 +198,21 @@ class PeacefulParlor : Solver<Any, Any>() {
         return graph
     }
 
-    fun solveA(board: Graph): Long {
+    fun solveA(board: Graph) = solveIt(board)
+    fun solveB(board: Graph) = solveIt(board, true)
+    fun solveIt(board: Graph, checkLoops: Boolean = false): Long {
         val queue = ArrayDeque<Pos>()
         fun enqueue(p: Pos) {
             if (board.trace(p) == '.') queue += p
         }
         board.tiles.forEach(::enqueue)
 
+        fun removeEdges(p: Pos, h: Heading) {
+            board.removeEdge(p, h)
+            board.removeEdge(p.move(h), h.reverse)
+        }
+
         fun addTrace(
-            board: Graph,
             p: Pos,
             one: Heading,
             other: Heading,
@@ -217,16 +224,13 @@ class PeacefulParlor : Solver<Any, Any>() {
                 // queue up neighboar
                 enqueue(p.move(it))
                 // remove dead edges
-                if (it != one && it != other) {
-                    board.removeEdge(p, it)
-                    board.removeEdge(p.move(it), it.reverse)
-                }
+                if (it != one && it != other) removeEdges(p, it)
             }
         }
 
         fun addTraceIfTwo(p: Pos, headings: List<Heading>): Boolean {
             if (headings.size != 2) return false
-            addTrace(board, p, headings[0], headings[1])
+            addTrace(p, headings[0], headings[1])
             return true
         }
 
@@ -242,10 +246,48 @@ class PeacefulParlor : Solver<Any, Any>() {
             edges.filter {
                 val trace = board.trace(p.move(it))
                 trace == '.' || doesTracePoint(trace, it.reverse)
-            }.let { if (addTraceIfTwo(p, it)) continue }
+            }.let { headings ->
+                if (addTraceIfTwo(p, headings)) continue
+                // remove edges which would force a loop
+                if (checkLoops) for (h in headings) {
+                    // if the trace
+                    if (!doesTracePoint(board.trace(p.move(h)), h.reverse))
+                        continue
+                    // at the other end of this segment points into a tile
+                    val end: Pos = otherEndPointsTo(board, p, h)
+                    // which this tile could point into
+                    for (h in headings) if (p.move(h) == end) {
+                        // remove the edges
+                        removeEdges(p, h)
+                        enqueue(p)
+                        enqueue(end)
+                    }
+                }
+            }
         }
-//        println(board)
+        if (checkLoops && board.damaged != 0) {
+            println(board)
+            daFuq("Still ${board.damaged} damaged traces?!")
+        }
         return printCost(board)
+    }
+
+    private fun otherEndPointsTo(
+        board: Graph,
+        start: Pos,
+        heading: Heading,
+    ): Pos {
+        var p = start
+        var h = heading
+        while (true) {
+            p = p.move(h)
+            val trace = board.trace(p)
+            if (trace == '.') return p
+            val back = h.reverse
+            h = Heading.entries.find {
+                it != back && doesTracePoint(trace, it)
+            } ?: daFuq("Trace '$trace' at $p only points $back?!")
+        }
     }
 
     fun printCost(board: Graph): Long {
