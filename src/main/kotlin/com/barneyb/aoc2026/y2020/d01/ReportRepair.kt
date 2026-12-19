@@ -18,14 +18,14 @@ class ReportRepair : Solver<Any, Any>() {
         .solveA(::solveA)
         .solveB(::solveB)
 
-    fun solveA(report: Set<Long>) = solve(report, YEAR) ?: daFuq()
+    fun solveA(report: Set<Long>) = solve(report, YEAR) ?: daFuq("Unsolvable?!")
 
     fun solveB(report: Set<Long>): Long {
         report.forEach { a ->
             val left = YEAR - a
             solve(report, left).also { if (it != null) return it * a }
         }
-        daFuq()
+        daFuq("Unsolvable?!")
     }
 
     private fun solve(

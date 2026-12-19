@@ -1,0 +1,260 @@
+package com.barneyb.aoc2026.day09
+
+import com.barneyb.aoc2026.Solver
+import com.barneyb.aoc2026.cmd.Context
+import com.barneyb.aoc2026.daFuq
+import java.io.BufferedReader
+import java.util.EnumSet
+import kotlin.collections.ArrayDeque
+
+class PeacefulParlor : Solver<Any, Any>() {
+
+    enum class Heading {
+        NORTH,
+        EAST,
+        SOUTH,
+        WEST,
+        ;
+
+        val reverse
+            get() = when (this) {
+                NORTH -> SOUTH
+                EAST  -> WEST
+                SOUTH -> NORTH
+                WEST  -> EAST
+            }
+        val cw
+            get() = when (this) {
+                NORTH -> EAST
+                EAST  -> SOUTH
+                SOUTH -> WEST
+                WEST  -> NORTH
+            }
+        val ccw
+            get() = when (this) {
+                NORTH -> WEST
+                EAST  -> NORTH
+                SOUTH -> EAST
+                WEST  -> SOUTH
+            }
+    }
+
+    data class Pos(val row: Int, val col: Int) {
+        val factor get() = 1 + row + 1000 * col
+
+        // @formatter:off
+        fun north() = Pos(row - 1, col    )
+        fun east()  = Pos(row    , col + 1)
+        fun south() = Pos(row + 1, col    )
+        fun west()  = Pos(row    , col - 1)
+        // @formatter:on
+
+        fun move(h: Heading) = when (h) {
+            Heading.NORTH -> north()
+            Heading.EAST  -> east()
+            Heading.SOUTH -> south()
+            Heading.WEST  -> west()
+        }
+    }
+
+    typealias Trace = Char
+
+    fun traceFor(one: Heading, other: Heading): Trace {
+        return when (one) {
+            Heading.NORTH -> when (other) {
+                Heading.NORTH -> daFuq("Traces must have to ends not one ($one)?!")
+                Heading.EAST  -> 'L'
+                Heading.SOUTH -> '|'
+                Heading.WEST  -> 'J'
+            }
+            Heading.EAST  -> when (other) {
+                Heading.NORTH -> 'L'
+                Heading.EAST  -> daFuq("Traces must have to ends not one ($one)?!")
+                Heading.SOUTH -> 'F'
+                Heading.WEST  -> '-'
+            }
+            Heading.SOUTH -> when (other) {
+                Heading.NORTH -> '|'
+                Heading.EAST  -> 'F'
+                Heading.SOUTH -> daFuq("Traces must have to ends not one ($one)?!")
+                Heading.WEST  -> '7'
+            }
+            Heading.WEST  -> when (other) {
+                Heading.NORTH -> 'J'
+                Heading.EAST  -> '-'
+                Heading.SOUTH -> '7'
+                Heading.WEST  -> daFuq("Traces must have to ends not one ($one)?!")
+            }
+        }
+    }
+
+    fun doesTracePoint(t: Trace, h: Heading) = when (h) {
+        Heading.NORTH -> t in "LJ|"
+        Heading.EAST  -> t in "LF-"
+        Heading.SOUTH -> t in "F7|"
+        Heading.WEST  -> t in "J7-"
+    }
+
+    fun traceTime(t: Trace) = when (t) {
+        'L'  -> 11
+        '|'  -> 2
+        'J'  -> 13
+        '-'  -> 3
+        'F'  -> 5
+        '7'  -> 7
+        else -> 0
+    }
+
+    data class Graph(
+        private val _nodes: MutableMap<Pos, Trace> = mutableMapOf(),
+        private val _adjacent: MutableMap<Pos, EnumSet<Heading>> = mutableMapOf(),
+    ) {
+        val tiles: Set<Pos> get() = _nodes.keys
+        private var _width = 0
+        val width get() = _width
+        private var _height = 0
+        val height get() = _height
+        private var _damaged = 0
+        val damaged get() = _damaged
+
+        operator fun contains(p: Pos) = p in _nodes
+        fun trace(p: Pos): Trace = _nodes[p] ?: daFuq("No $p in graph?!")
+        fun edges(p: Pos): Set<Heading> = _adjacent[p] ?: daFuq("No $p in graph?!")
+
+        fun addNode(p: Pos, t: Trace) {
+            _nodes.put(p, t).let { prev ->
+                if (prev != null)
+                    daFuq("There's already a trace at $p: $prev")
+            }
+            if (p.col >= _width) _width = p.col + 1
+            if (p.row >= _height) _height = p.row + 1
+            if (t == '.') _damaged += 1
+        }
+
+        fun addEdge(pos: Pos, heading: Heading) {
+            _adjacent.computeIfAbsent(pos) { EnumSet.noneOf(Heading::class.java) }
+                .add(heading)
+        }
+
+        fun setTrace(p: Pos, t: Char) {
+            _nodes.put(p, t).let { prev ->
+                if (prev != '.')
+                    daFuq("There's already a trace at $p: $prev")
+            }
+            _damaged -= 1
+        }
+
+        fun removeEdge(pos: Pos, heading: Heading) {
+            (_adjacent[pos] ?: daFuq("No trace at $pos?!"))
+                .remove(heading) || daFuq("No $heading edge from $pos?!")
+        }
+
+        override fun toString(): String {
+            val sb = StringBuilder()
+            for (r in 0..<this.height) {
+                sb.append('\n')
+                for (c in 0..<this.width) {
+                    val p = Pos(r, c)
+                    if (p !in this) sb.append('#')
+                    else sb.append(this.trace(p))
+                }
+            }
+            return sb.toString()
+        }
+    }
+
+    override fun solveInternal(ctx: Context) = ctx
+        .parse(::parse)
+        .solveA(::solveA)
+//        .solveB(::solveB)
+
+    fun parse(reader: BufferedReader): Graph {
+        val graph = Graph()
+        var line = reader.readLine()
+        var prev = "#".repeat(line.length)
+        var row = 0
+        while (true) {
+            var pc = '#'
+            for ((col, ch) in line.withIndex()) {
+                if (ch != '#') {
+                    val pos = Pos(row, col)
+                    graph.addNode(pos, ch)
+                    if (pc in "-FL.") {
+                        graph.addEdge(pos, Heading.WEST)
+                        graph.addEdge(pos.west(), Heading.EAST)
+                    }
+                    if (prev[col] in "|F7.") {
+                        graph.addEdge(pos, Heading.NORTH)
+                        graph.addEdge(pos.north(), Heading.SOUTH)
+                    }
+                }
+                pc = ch
+            }
+            prev = line
+            line = reader.readLine() ?: break
+            row += 1
+        }
+        return graph
+    }
+
+    fun solveA(board: Graph): Long {
+        val queue = ArrayDeque<Pos>()
+        fun enqueue(p: Pos) {
+            if (board.trace(p) == '.') queue += p
+        }
+        board.tiles.forEach(::enqueue)
+
+        fun addTrace(
+            board: Graph,
+            p: Pos,
+            one: Heading,
+            other: Heading,
+        ) {
+            // set the trace
+            val trace = traceFor(one, other)
+            board.setTrace(p, trace)
+            for (it in board.edges(p)) {
+                // queue up neighboar
+                enqueue(p.move(it))
+                // remove dead edges
+                if (it != one && it != other) {
+                    board.removeEdge(p, it)
+                    board.removeEdge(p.move(it), it.reverse)
+                }
+            }
+        }
+
+        fun addTraceIfTwo(p: Pos, headings: List<Heading>): Boolean {
+            if (headings.size != 2) return false
+            addTrace(board, p, headings[0], headings[1])
+            return true
+        }
+
+        while (queue.isNotEmpty()) {
+            val p = queue.removeFirst()
+            if (board.trace(p) != '.') continue
+            val edges = board.edges(p)
+            // two inbound traces?
+            edges.filter {
+                doesTracePoint(board.trace(p.move(it)), it.reverse)
+            }.let { if (addTraceIfTwo(p, it)) continue }
+            // two outbound possibilities?
+            edges.filter {
+                val trace = board.trace(p.move(it))
+                trace == '.' || doesTracePoint(trace, it.reverse)
+            }.let { if (addTraceIfTwo(p, it)) continue }
+        }
+//        println(board)
+        return printCost(board)
+    }
+
+    fun printCost(board: Graph): Long {
+        return board.tiles.fold(0) { acc, p ->
+            acc + traceTime(board.trace(p)) * p.factor
+        }
+    }
+}
+
+fun main() {
+    PeacefulParlor().solveAocd()
+}
