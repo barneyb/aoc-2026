@@ -9,7 +9,9 @@ fun <T> withAocdInput(year: Int, day: Int, work: (BufferedReader) -> T): T =
         .inputReader()
         .use { it.whenReady(work, "No input from `aocd` - is your token set up correctly?") }
 
-data class Example(val input: String, val a: String?, val b: String?)
+data class Example(val num: Int, val input: String, val a: String?, val b: String?) {
+    val reader get() = input.reader().buffered()
+}
 
 private enum class Mode {
     SKIP,
@@ -27,6 +29,7 @@ fun loadAocdExamples(year: Int, day: Int): List<Example> =
         .inputReader()
         .use {
             it.whenReady({ reader ->
+                             var num = 1
                              val examples = mutableListOf<Example>()
                              var mode = Mode.SKIP
                              val sb: StringBuilder = StringBuilder()
@@ -50,7 +53,7 @@ fun loadAocdExamples(year: Int, day: Int): List<Example> =
                                          }
                                          Mode.ANSWERS -> {
                                              if (line.startsWith(SEPARATOR)) {
-                                                 examples += Example(sb.toString(), a, b)
+                                                 examples += Example(num++, sb.toString(), a, b)
                                                  a = null
                                                  b = null
                                                  mode = Mode.SKIP
