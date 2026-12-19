@@ -22,9 +22,9 @@ class IcyExpanse : Solver<Any, Any>() {
     typealias Model = List<Region>
 
     data class Region(
-        private val grid: String,
-        private val width: Int,
-        private val height: Int,
+        val grid: String,
+        val width: Int,
+        val height: Int,
         val robots: Set<Pt>,
         val shelters: Set<Pt>,
     ) {
@@ -110,9 +110,6 @@ class IcyExpanse : Solver<Any, Any>() {
     }
 
     fun solveB(model: Model): Long {
-        // My second region (12 bots) runs the naive implementation out of heap,
-        // while the other regions take a total of ~16 seconds. The third region
-        // (5 bots) takes over 13 seconds of it.
         return model.mapIndexed { i, it ->
             if (it.robots.size > 5) {
                 println("skip region $i (${it.robots.size} robots is too many)")
@@ -129,25 +126,29 @@ class IcyExpanse : Solver<Any, Any>() {
     }
 
     fun solveBRegion(region: Region): Long {
-        data class State(val at: List<Pt>, val steps: Long)
+        // My second region (12 bots) runs the naive implementation out of heap,
+        // while the other regions take a total of ~7.5 seconds. The third
+        // region alone (5 bots) takes ~5.5 seconds.
+        data class State(val at: List<Int>, val steps: Int)
 
+        val grid = region.grid.replace("\n", "")
+        val w = region.width
         val queue = ArrayDeque<State>()
-        queue += State(region.robots.toList(), 0)
-        val visited = mutableSetOf<List<Pt>>()
+        val shelters = region.shelters.map { it.y * w + it.x }.sorted()
+        queue += State(region.robots.map { it.y * w + it.x }.sorted(), 0)
+        val visited = mutableSetOf<List<Int>>()
         while (queue.isNotEmpty()) {
             val (at, steps) = queue.removeFirst()
             if (!visited.add(at)) continue
-            val nextSteps = steps + 1
-            for (raw in listOf(at.map(Pt::north),
-                               at.map(Pt::east),
-                               at.map(Pt::south),
-                               at.map(Pt::west))) {
-                // undo any move where the bot left the path
-                val ps = raw.mapIndexed { i, it -> if (region[it] == PATH) it else at[i] }
-                if (ps == at) continue
-                if (region.shelters.containsAll(ps)) return nextSteps
-                queue += State(ps, nextSteps)
-            }
+            if (at == shelters) return steps.toLong()
+            var next = at.map { if (grid[it + 1] == PATH) it + 1 else it }
+            if (next != at) queue += State(next, steps + 1)
+            next = at.map { if (grid[it + w] == PATH) it + w else it }
+            if (next != at) queue += State(next, steps + 1)
+            next = at.map { if (grid[it - 1] == PATH) it - 1 else it }
+            if (next != at) queue += State(next, steps + 1)
+            next = at.map { if (grid[it - w] == PATH) it - w else it }
+            if (next != at) queue += State(next, steps + 1)
         }
         daFuq("Couldn't find simultaneous shelters?!")
     }
