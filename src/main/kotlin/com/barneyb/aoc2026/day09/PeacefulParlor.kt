@@ -259,15 +259,56 @@ class PeacefulParlor : Solver<Any, Any>() {
                     for (h in headings) if (p.move(h) == end) {
                         // remove the edges
                         removeEdges(p, h)
-                        enqueue(p)
-                        enqueue(end)
                     }
+                    // both need reprocessing
+                    enqueue(end)
+                    enqueue(p)
                 }
             }
         }
         if (checkLoops && board.damaged != 0) {
-            println(board)
-            daFuq("Still ${board.damaged} damaged traces?!")
+            val regex = mapOf(
+                // up
+                """\|\|((.|\n){139})LJ""".toRegex() to "LJ$1  ",
+                """7\|((.|\n){139})LJ""".toRegex() to "-J$1  ",
+                """7F((.|\n){139})LJ""".toRegex() to "--$1  ",
+                """\|F((.|\n){139})LJ""".toRegex() to "L-$1  ",
+                // down
+                """F7((.|\n){139})\|\|""".toRegex() to "  $1F7",
+                """F7((.|\n){139})\|L""".toRegex() to "  $1F-",
+                """F7((.|\n){139})JL""".toRegex() to "  $1--",
+                """F7((.|\n){139})J\|""".toRegex() to "  $1-7",
+                // right
+                """F-((.|\n){139})L-""".toRegex() to " F$1 L",
+                """F-((.|\n){139})L7""".toRegex() to " F$1 |",
+                """FJ((.|\n){139})L7""".toRegex() to " |$1 |",
+                """FJ((.|\n){139})L-""".toRegex() to " |$1 L",
+                // left
+                """L7((.|\n){139})FJ""".toRegex() to "| $1| ",
+                """L7((.|\n){139})-J""".toRegex() to "| $1J ",
+                """-7((.|\n){139})-J""".toRegex() to "7 $1J ",
+                """-7((.|\n){139})FJ""".toRegex() to "7 $1| ",
+                // straighten
+                """ F((.|\n){139})FJ""".toRegex() to "F-$1| ",
+                """FJ((.|\n){139})J """.toRegex() to " |$1-J",
+                """7 ((.|\n){139})L7""".toRegex() to "-7$1 |",
+                """L7((.|\n){139}) L""".toRegex() to "| $1L-",
+                // drop verticals
+                """FJ((.|\n){139})\| """.toRegex() to " |$1FJ",
+                """L7((.|\n){139}) \|""".toRegex() to "| $1L7",
+                // slide horizontals
+                """-7((.|\n){139}) L""".toRegex() to "7 $1L-",
+                """ F((.|\n){139})-J""".toRegex() to "F-$1J ",
+            )
+            var curr = board.toString()
+                .replace('#', ' ')
+            while (true) {
+                val prev = curr
+                regex.forEach { regex, repl -> curr = regex.replace(curr, repl) }
+                if (curr == prev) break
+            }
+            println(curr)
+            println("Still ${board.damaged} damaged traces?!")
         }
         return printCost(board)
     }
