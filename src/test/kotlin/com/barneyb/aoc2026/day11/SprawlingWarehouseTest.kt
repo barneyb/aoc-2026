@@ -30,9 +30,18 @@ class SprawlingWarehouseTest {
     }
 
     @Test
-    fun solveB() {
+    fun solveB_ids() {
         assertEquals(40,
-                     solver.solveB(
+                     solver.solveB_ids(
+                         solver.parse(Examples.of(solver)
+                                          .first()
+                                          .reader)))
+    }
+
+    @Test
+    fun solveB_ranges() {
+        assertEquals(40,
+                     solver.solveB_ranges(
                          solver.parse(Examples.of(solver)
                                           .first()
                                           .reader)))
