@@ -16,24 +16,26 @@ class Examples(
     }
 
     fun asTest() {
-        examples.forEachIndexed { i, example ->
+        examples.forEach { example ->
+            println("\nExample ${example.num}")
+            println("-".repeat(80))
             val ans = solver.solveString(example.input)
             if (example.a != null) {
                 if (ans.first == Unit) {
-                    System.err.println("Example ${i + 1} part A was not answered.")
+                    System.err.println("Example ${example.num} part A was not answered.")
                 } else {
                     assertEquals(example.a,
                                  ans.first.toString(),
-                                 "Example ${i + 1} part A is wrong.")
+                                 "Example ${example.num} part A is wrong.")
                 }
             }
             if (example.b != null) {
                 if (ans.second == Unit) {
-                    System.err.println("Example ${i + 1} part B was not answered.")
+                    System.err.println("Example ${example.num} part B was not answered.")
                 } else {
                     assertEquals(example.b,
                                  ans.second.toString(),
-                                 "Example ${i + 1} part B is wrong.")
+                                 "Example ${example.num} part B is wrong.")
                 }
             }
         }
