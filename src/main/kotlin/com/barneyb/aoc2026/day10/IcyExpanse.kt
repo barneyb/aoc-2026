@@ -4,7 +4,7 @@ import com.barneyb.aoc2026.Solver
 import com.barneyb.aoc2026.cmd.Context
 import com.barneyb.aoc2026.daFuq
 import java.io.BufferedReader
-import kotlin.time.measureTime
+import kotlin.math.abs
 
 private const val PATH = '.'
 private const val ROBOT = '@'
@@ -109,23 +109,74 @@ class IcyExpanse : Solver<Any, Any>() {
         daFuq("Couldn't find a shelter?!")
     }
 
+    // The A* heuristic can be made perfect, by pre-computing a shortest-path
+    // length from the tile to the shelter. A perfect "min cost". It's unclear
+    // if there's enough waste to compensate for this extra pre-check. It only
+    // matters on tiny-but-many-bots regions.
+
     fun solveB(model: Model): Long {
-        return model.mapIndexed { i, it ->
-            if (it.robots.size > 5) {
-                println("skip region $i (${it.robots.size} robots is too many)")
-                return@mapIndexed 1
-            }
-            var steps = -1L
-            val dur = measureTime {
-                steps = solveBRegion(it)
-            }
-            println("Region $i: $steps in $dur")
-            steps
-        }
+        return model
+            .map(::solveBRegion_astar)
+//            .mapIndexed { i, it ->
+//                var steps = -1L
+//                val dur = kotlin.time.measureTime {
+//                    steps = solveBRegion_astar(it)
+//                }
+//                println("Region $i: $steps in $dur")
+//                steps
+//            }
             .reduce(Long::times)
     }
 
-    fun solveBRegion(region: Region): Long {
+    fun solveBRegion_astar(region: Region): Long {
+        val grid = region.grid.replace("\n", "")
+        val w = region.width
+
+        val bots = region.robots.map { it.y * w + it.x }.sorted()
+        val shelters = region.shelters.map { it.y * w + it.x }.sorted()
+
+        data class State(val at: List<Int>, val fscr: Long) : Comparable<State> {
+            override fun compareTo(other: State) = (fscr - other.fscr).toInt()
+        }
+
+        // max of manhattan distance to shelter
+        fun heuristic(at: List<Int>) = at.withIndex()
+            .maxOf { (i, b) ->
+                val a = shelters[i]
+                (abs(a / w - b / w) + abs(a % w - b % w))
+            }
+            .toLong()
+
+        val openSet = java.util.PriorityQueue<State>()
+        val start = State(bots, heuristic(bots))
+        openSet += start
+        val gScore = mutableMapOf(bots to 0L)
+        val fScore = mutableMapOf(bots to start.fscr)
+
+        fun ifBetter(score: Long, next: List<Int>) {
+            if (score < gScore.getOrDefault(next, Long.MAX_VALUE)) {
+                gScore[next] = score
+                val scr = score + heuristic(next)
+                fScore[next] = scr
+                openSet += State(next, scr)
+            }
+        }
+
+        while (openSet.isNotEmpty()) {
+            val (at) = openSet.remove()
+            if (at == shelters) return gScore[shelters]!!
+
+            val score = 1 + gScore.getOrDefault(at, Long.MAX_VALUE)
+            ifBetter(score, at.map { if (grid[it - w] == PATH) it - w else it })
+            ifBetter(score, at.map { if (grid[it + 1] == PATH) it + 1 else it })
+            ifBetter(score, at.map { if (grid[it + w] == PATH) it + w else it })
+            ifBetter(score, at.map { if (grid[it - 1] == PATH) it - 1 else it })
+        }
+
+        daFuq("Couldn't find simultaneous shelters?!")
+    }
+
+    fun solveBRegion_naive(region: Region): Long {
         // My second region (12 bots) runs the naive implementation out of heap,
         // while the other regions take a total of ~7.5 seconds. The third
         // region alone (5 bots) takes ~5.5 seconds.
