@@ -4,4 +4,4 @@ class DaFuq(msg: String) : IllegalStateException(msg) {
     constructor() : this("da fuq?!")
 }
 
-fun daFuq(msg: String): Nothing = throw DaFuq(msg)
+fun daFuq(msg: Any?): Nothing = throw DaFuq(msg.toString())
