@@ -4,8 +4,10 @@ import com.barneyb.aoc2026.Solver
 import com.barneyb.aoc2026.cmd.Context
 import com.barneyb.aoc2026.daFuq
 import java.io.BufferedReader
+import java.io.PrintWriter
+import java.io.StringWriter
 
-private const val START_ROOM = 'T'
+const val START_ROOM = 'T'
 
 class UnfathomableWorkshop : Solver<Any, Any>() {
 
@@ -14,7 +16,6 @@ class UnfathomableWorkshop : Solver<Any, Any>() {
     override fun solveInternal(ctx: Context) = ctx
         .parse(::parse)
         .solveA(::solveA)
-//        .solveB(::solveB)
 
     enum class ParseMode { SCAN, RECURSIVE, MUNDANE }
 
@@ -101,90 +102,51 @@ class UnfathomableWorkshop : Solver<Any, Any>() {
         }
     }
 
-    fun solveA(schematic: Schematic, expansionCount: Int = 8) {
-        val room = schematic['T']!!
-    }
-
-    fun solveA_brute(schematic: Schematic, expansionCount: Int = 8): Long {
-        data class State(val room: Pt, val door: Door, val steps: Long)
-
-        val w = Workshop(schematic)
-        repeat(expansionCount) { w.expand() }
+    fun solveA(schematic: Schematic, expansionCount: Int = 8): Long {
+        val T = schematic[START_ROOM]!!
+        var right = T.width.toLong()
+        repeat(expansionCount + 1) { right *= T.width.toLong() }
+        right -= 1 // zero indexing
+        println("expanded $expansionCount times to $right")
+        val g = collapseWorkshop(schematic, expansionCount)
+//        println(graphviz(g, right))
+//        println(graphviz(reduceToBorderGraph(right + 1, g), right))
+        val station = g.nodes().filter { it.col == 0L }
+        println("station: $station")
+        val receiving = g.nodes().filter { it.col == right }
+        println("receiving: $receiving")
         var best = Long.MAX_VALUE
-        starts@ for (row in 0..<w.height) {
-            val queue = ArrayDeque<State>()
-            val start = Pt(row, 0)
-            queue += State(start, Door.LEFT, 0)
-            while (queue.isNotEmpty()) {
-                val (at, door, steps) = queue.removeFirst()
-                fun enqueue(dist: Long, thru: Door) {
-                    if (dist > 0)
-                        queue += State(at.move(thru), thru.opposite, steps + dist + 1)
-                }
-                if (at.col == w.width) {
-                    if (steps <= best) best = steps - 1
-                    println("reach receiving from $start in $steps")
-                    continue@starts
-                }
-                val room = w.roomAt(at)
-                if (!when (door) {
-                        Door.TOP    -> room.top
-                        Door.RIGHT  -> room.right
-                        Door.BOTTOM -> room.bottom
-                        Door.LEFT   -> room.left
-                    }
-                ) continue
-                when (door) {
-                    Door.TOP    -> {
-                        enqueue(room.topToBottom, Door.BOTTOM)
-                        enqueue(room.topToRight, Door.RIGHT)
-                        enqueue(room.leftToTop, Door.LEFT)
-                    }
-                    Door.RIGHT  -> {
-                        enqueue(room.topToRight, Door.TOP)
-                        enqueue(room.leftToRight, Door.LEFT)
-                        enqueue(room.bottomToRight, Door.BOTTOM)
-                    }
-                    Door.BOTTOM -> {
-                        enqueue(room.topToBottom, Door.TOP)
-                        enqueue(room.leftToBottom, Door.LEFT)
-                        enqueue(room.bottomToRight, Door.RIGHT)
-                    }
-                    Door.LEFT   -> {
-                        enqueue(room.leftToTop, Door.TOP)
-                        enqueue(room.leftToRight, Door.RIGHT)
-                        enqueue(room.leftToBottom, Door.BOTTOM)
-                    }
-                }
+        for (start in station) {
+            val paths = ShortestPaths(g, start, 0, Long::plus)
+            for (r in receiving) {
+                if (r !in paths) continue
+                val len = paths[r]
+                println("len $len from $start to $r")
+                if (len < best) best = len
             }
-//            println("failed to reach receiving from $start")
         }
         return best
     }
 
-    private fun roomStats(schematic: Schematic) {
-        println("Rm  LR  LB  LT  TR  BR  TB")
-        schematic.values
-            .sortedBy { it.name }
-            .sortedBy { it.name.lowercaseChar() }
-            .forEach { room ->
-                println(String.format(
-                    "%2c  %2s  %2s  %2s  %2s  %2s  %2s  %4s",
-                    room.name,
-                    if (room.leftToRight < 0) '-' else room.leftToRight,
-                    if (room.leftToBottom < 0) '-' else room.leftToBottom,
-                    if (room.leftToTop < 0) '-' else room.leftToTop,
-                    if (room.topToRight < 0) '-' else room.topToRight,
-                    if (room.bottomToRight < 0) '-' else room.bottomToRight,
-                    if (room.topToBottom < 0) '-' else room.topToBottom,
-                    ((if (room.left) 8 else 0) + (if (room.top) 4 else 0) + (if (room.bottom) 2 else 0) + (if (room.right) 1 else 0)).toString(
-                        2).padStart(4, '0')
-                ))
+    fun graphviz(g: UndiGraph<Pt, Long>, right: Long) = StringWriter().use { sw ->
+        fun name(p: Pt) = "_${p.row}_${p.col}"
+        PrintWriter(sw).use { out ->
+            out.println("graph {")
+            g.nodes().forEach { u ->
+                val n = name(u)
+                var attrs = ""
+                if (u.col == 0L) attrs += " style=filled fillcolor=pink"
+                if (u.col == right) attrs += " style=filled fillcolor=lime"
+                out.println("$n [label=\"(${u.row}, ${u.col})\"$attrs]")
+                g.adjacent(u).forEach { (v, w) ->
+                    if (u.row < v.row || (u.row == v.row && u.col < v.col))
+                        out.println("$n -- ${name(v)} [label=$w]")
+                }
             }
+            out.println("}")
+        }
+        sw.toString()
     }
-
-//    fun solveB(model: Model) = model.length
-
 }
 
 fun main() {

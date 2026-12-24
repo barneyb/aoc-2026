@@ -37,6 +37,16 @@ class UnfathomableWorkshopTest {
 
     @Test
     @AocdConfigured
+    fun expandOnce() {
+        val schematic = solver.parse(Examples.of(solver)
+                                         .first()
+                                         .reader)
+        assertEquals(222,
+                     solver.solveA(schematic, 1))
+    }
+
+    @Test
+    @AocdConfigured
     fun examples() {
         Examples.of(solver).asTest()
     }
