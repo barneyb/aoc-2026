@@ -1,5 +1,9 @@
 package com.barneyb.aoc2026.day10
 
+import com.barneyb.aoc2026.AStarWeightInt
+import com.barneyb.aoc2026.Graph
+import com.barneyb.aoc2026.GridStringReader
+import com.barneyb.aoc2026.ShortestPathWeightsInt
 import com.barneyb.aoc2026.Solver
 import com.barneyb.aoc2026.cmd.Context
 import com.barneyb.aoc2026.daFuq
@@ -17,6 +21,7 @@ class IcyExpanse : Solver<Any, Any>() {
         fun east() = Pt(x + 1, y)
         fun south() = Pt(x, y + 1)
         fun west() = Pt(x - 1, y)
+        fun manhattan(p: Pt) = abs(x - p.x) + abs(y - p.y)
     }
 
     typealias Model = List<Region>
@@ -25,9 +30,19 @@ class IcyExpanse : Solver<Any, Any>() {
         val grid: String,
         val width: Int,
         val height: Int,
-        val robots: Set<Pt>,
-        val shelters: Set<Pt>,
+        val robots: List<Pt>,
+        val shelters: List<Pt>,
     ) {
+        val graph by lazy {
+            object : GridStringReader<Pt, Int>() {
+                override fun node(row: Int, col: Int, ch: Char) =
+                    if (ch != '.') null
+                    else Pt(col, row)
+
+                override fun weight(u: Pt, v: Pt) = 1
+            }.read(grid.replace("\n", ""), width)
+        }
+
         operator fun get(x: Int, y: Int) = grid[y * width + y + x]
         operator fun get(p: Pt) = get(p.x, p.y)
 
@@ -35,8 +50,8 @@ class IcyExpanse : Solver<Any, Any>() {
             fun from(sb: StringBuilder): Region {
                 val w = sb.indexOf('\n') + 1 // include the newline during parse
                 val h = sb.length / w
-                val robots = mutableSetOf<Pt>()
-                val shelters = mutableSetOf<Pt>()
+                val robots = mutableListOf<Pt>()
+                val shelters = mutableListOf<Pt>()
                 sb.forEachIndexed { i, c ->
                     if (c == ROBOT) {
                         robots += Pt(i % w, i / w)
@@ -88,31 +103,18 @@ class IcyExpanse : Solver<Any, Any>() {
      */
     fun solveARegion(region: Region): Long {
         return region.robots
-            .sumOf { solveARobot(region, it) }
+            .zip(region.shelters)
+            .sumOf { (b, s) -> solveARobot(region, b, s).toLong() }
     }
 
-    fun solveARobot(region: Region, bot: Pt): Long {
-        data class State(val at: Pt, val steps: Long)
+    // for part A, BFS is only marginally slower
+    fun solveARobot_bfs(region: Region, bot: Pt, shelter: Pt) =
+        ShortestPathWeightsInt<Pt>(region.graph, bot)[shelter]
 
-        val queue = ArrayDeque<State>()
-        queue += State(bot, 0)
-        val visited = mutableSetOf<Pt>()
-        while (queue.isNotEmpty()) {
-            val (at, steps) = queue.removeFirst()
-            if (!visited.add(at)) continue
-            val nextSteps = steps + 1
-            for (p in listOf(at.north(), at.east(), at.south(), at.west())) {
-                if (p in region.shelters) return nextSteps
-                if (region[p] == PATH) queue += State(p, nextSteps)
-            }
-        }
-        daFuq("Couldn't find a shelter?!")
-    }
-
-    // The A* heuristic can be made perfect, by pre-computing a shortest-path
-    // length from the tile to the shelter. A perfect "min cost". It's unclear
-    // if there's enough waste to compensate for this extra pre-check. It only
-    // matters on tiny-but-many-bots regions.
+    fun solveARobot(region: Region, bot: Pt, shelter: Pt) =
+        object : AStarWeightInt<Pt>(region.graph, bot, shelter) {
+            override fun heuristic(u: Pt) = u.manhattan(shelter)
+        }.distance
 
     fun solveB(model: Model): Long {
         return model
@@ -122,7 +124,7 @@ class IcyExpanse : Solver<Any, Any>() {
 //                val dur = kotlin.time.measureTime {
 //                    steps = solveBRegion_astar(it)
 //                }
-//                println("Region $i: $steps in $dur")
+//                println("Region $i (${it.robots.size} bots): $steps in $dur")
 //                steps
 //            }
             .reduce(Long::times)
@@ -131,49 +133,31 @@ class IcyExpanse : Solver<Any, Any>() {
     fun solveBRegion_astar(region: Region): Long {
         val grid = region.grid.replace("\n", "")
         val w = region.width
+        fun p2i(pt: Pt): Int = pt.y * w + pt.x
 
-        val bots = region.robots.map { it.y * w + it.x }.sorted()
-        val shelters = region.shelters.map { it.y * w + it.x }.sorted()
+        val graph = object : Graph<List<Int>, Int> {
+            override fun adjacent(u: List<Int>): Iterable<List<Int>> = listOf(
+                u.map { if (grid[it - w] == PATH) it - w else it },
+                u.map { if (grid[it + 1] == PATH) it + 1 else it },
+                u.map { if (grid[it + w] == PATH) it + w else it },
+                u.map { if (grid[it - 1] == PATH) it - 1 else it },
+            )
 
-        data class State(val at: List<Int>, val fscr: Long) : Comparable<State> {
-            override fun compareTo(other: State) = (fscr - other.fscr).toInt()
+            override fun weight(u: List<Int>, v: List<Int>) = 1
         }
 
-        // max of manhattan distance to shelter
-        fun heuristic(at: List<Int>) = at.withIndex()
-            .maxOf { (i, b) ->
-                val a = shelters[i]
-                (abs(a / w - b / w) + abs(a % w - b % w))
-            }
-            .toLong()
-
-        val openSet = java.util.PriorityQueue<State>()
-        val start = State(bots, heuristic(bots))
-        openSet += start
-        val gScore = mutableMapOf(bots to 0L)
-        val fScore = mutableMapOf(bots to start.fscr)
-
-        fun ifBetter(score: Long, next: List<Int>) {
-            if (score < gScore.getOrDefault(next, Long.MAX_VALUE)) {
-                gScore[next] = score
-                val scr = score + heuristic(next)
-                fScore[next] = scr
-                openSet += State(next, scr)
-            }
+        val bots = region.robots.map(::p2i)
+        val shelters = region.shelters.map(::p2i)
+        // Pre-compute costs, making the "heuristic" perfect
+        val costs = region.shelters.map {
+            val weights = ShortestPathWeightsInt(region.graph, it)
+            weights.reachable.associate { p2i(it) to weights[it] }
         }
 
-        while (openSet.isNotEmpty()) {
-            val (at) = openSet.remove()
-            if (at == shelters) return gScore[shelters]!!
-
-            val score = 1 + gScore.getOrDefault(at, Long.MAX_VALUE)
-            ifBetter(score, at.map { if (grid[it - w] == PATH) it - w else it })
-            ifBetter(score, at.map { if (grid[it + 1] == PATH) it + 1 else it })
-            ifBetter(score, at.map { if (grid[it + w] == PATH) it + w else it })
-            ifBetter(score, at.map { if (grid[it - 1] == PATH) it - 1 else it })
-        }
-
-        daFuq("Couldn't find simultaneous shelters?!")
+        return object : AStarWeightInt<List<Int>>(graph, bots, shelters) {
+            override fun heuristic(u: List<Int>) = u.zip(costs)
+                .maxOf { (b, costs) -> costs[b] ?: daFuq("Unknown cost from $b?!") }
+        }.distance.toLong()
     }
 
     fun solveBRegion_naive(region: Region): Long {

@@ -1,6 +1,8 @@
 package com.barneyb.aoc2026.day12
 
+import com.barneyb.aoc2026.ShortestPathWeightsLong
 import com.barneyb.aoc2026.Solver
+import com.barneyb.aoc2026.UndiGraph
 import com.barneyb.aoc2026.cmd.Context
 import com.barneyb.aoc2026.daFuq
 import java.io.BufferedReader
@@ -117,7 +119,7 @@ class UnfathomableWorkshop : Solver<Any, Any>() {
         println("receiving: $receiving")
         var best = Long.MAX_VALUE
         for (start in station) {
-            val paths = ShortestPaths(g, start, 0, Long::plus)
+            val paths = ShortestPathWeightsLong(g, start)
             for (r in receiving) {
                 if (r !in paths) continue
                 val len = paths[r]
@@ -138,9 +140,9 @@ class UnfathomableWorkshop : Solver<Any, Any>() {
                 if (u.col == 0L) attrs += " style=filled fillcolor=pink"
                 if (u.col == right) attrs += " style=filled fillcolor=lime"
                 out.println("$n [label=\"(${u.row}, ${u.col})\"$attrs]")
-                g.adjacent(u).forEach { (v, w) ->
+                g.adjacent(u).forEach { v ->
                     if (u.row < v.row || (u.row == v.row && u.col < v.col))
-                        out.println("$n -- ${name(v)} [label=$w]")
+                        out.println("$n -- ${name(v)} [label=${g.weight(u, v)}]")
                 }
             }
             out.println("}")

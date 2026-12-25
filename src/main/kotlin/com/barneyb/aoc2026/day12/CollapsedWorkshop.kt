@@ -1,6 +1,17 @@
 package com.barneyb.aoc2026.day12
 
+import com.barneyb.aoc2026.GridStringReader
+import com.barneyb.aoc2026.ShortestPathWeightsLong
+import com.barneyb.aoc2026.UndiGraph
 import com.barneyb.aoc2026.daFuq
+
+private val reader = object : GridStringReader<Pt, Long>() {
+    override fun node(row: Int, col: Int, ch: Char) =
+        if (ch != '.') null
+        else Pt(row, col)
+
+    override fun weight(u: Pt, v: Pt) = 1L
+}
 
 fun collapseWorkshop(
     schematic: UnfathomableWorkshop.Schematic,
@@ -18,7 +29,7 @@ fun collapseWorkshop(
     // turn each room's mundane's into a graph
     //   edge weights are step counts (Long)
     //   node labels are positions (Pt)
-    var prev = schematic.remap(::mundaneGraph)
+    var prev = schematic.remap { reader.read(it.mundane, it.width) }
     // contract each graph by removing internal (non-border) nodes
     // set prev = the map of these graphs
     prev = prev.remap { raw -> reduceToBorderGraph(dim, raw) }
@@ -45,7 +56,7 @@ fun collapseWorkshop(
 
 fun reduceToBorderGraph(
     dim: Long,
-    raw: Graph<Pt, Long>,
+    raw: UndiGraph<Pt, Long>,
 ): UndiGraph<Pt, Long> {
     val borderTiles = mutableListOf<Pt>()
     raw.nodes().forEach {
@@ -57,7 +68,7 @@ fun reduceToBorderGraph(
     }
     val g = UndiGraph<Pt, Long>()
     for ((i, u) in borderTiles.withIndex()) {
-        val paths = ShortestPaths(raw, u, 0, Long::plus)
+        val paths = ShortestPathWeightsLong(raw, u)
         for (v in borderTiles.subList(i + 1, borderTiles.size)) {
             if (v in paths) {
                 g.addEdge(u, v, paths[v])
@@ -82,8 +93,9 @@ fun collapse(
             val offset = Pt(row * dim, col * dim)
             for (u in nested.nodes()) {
                 val trans = u + offset
-                for ((v, d) in nested.adjacent(u))
-                    g.addEdge(trans, v + offset, d)
+                for (v in nested.adjacent(u))
+                    g.addEdge(trans, v + offset,
+                              nested.weight(u, v))
                 if (u.col == 0L && col > 0)
                     g.addEdge(trans.west(),
                               trans,
@@ -96,104 +108,6 @@ fun collapse(
         }
     }
     return g
-}
-
-private fun mundaneGraph(room: Room): UndiGraph<Pt, Long> {
-    val g = UndiGraph<Pt, Long>()
-    val grid = room.mundane
-    val w = room.width
-    for (r in 1..<room.height) {
-        for (c in 1..<w) {
-            val i = r * w + c
-            if (grid[i] != '.') continue
-            val u = Pt(r, c)
-            if (grid[i - 1] == '.') g.addEdge(u, Pt(r, c - 1), 1)
-            if (grid[i - w] == '.') g.addEdge(u, Pt(r - 1, c), 1)
-        }
-    }
-    return g
-}
-
-class ShortestPaths<N, W>(
-    graph: Graph<N, W>,
-    start: N,
-    zero: W,
-    plus: (W, W) -> W,
-) {
-    private val distances: Map<N, W>
-    val reachable get() = distances.keys
-
-    init {
-        data class State(val n: N, val dist: W)
-
-        val dists = mutableMapOf<N, W>()
-        val queue = ArrayDeque<State>()
-        queue += State(start, zero)
-        while (queue.isNotEmpty()) {
-            val (u, d) = queue.removeFirst()
-            if (u in dists) continue
-            dists[u] = d
-            graph.adjacent(u).forEach { (v, w) ->
-                if (v !in dists)
-                    queue += State(v, plus(d, w))
-            }
-        }
-        distances = dists
-    }
-
-    operator fun get(end: N) = distances[end] ?: daFuq("$end is not reachable")
-
-    operator fun contains(end: N) = end in distances
-}
-
-interface Graph<N, W> {
-    fun nodes(): Iterable<N>
-    fun adjacent(u: N): Map<N, W>
-    operator fun contains(u: N): Boolean
-    fun edge(u: N, v: N): W = adjacent(u)[v] ?: daFuq("No edge exists from $u to $v")
-    val nodeCount get() = nodes().count()
-}
-
-interface MutableGraph<N, W> : Graph<N, W> {
-    fun addNode(u: N)
-    fun addEdge(u: N, v: N, weight: W)
-}
-
-data class UndiGraph<N, W>(private val digraph: DiGraph<N, W>) : MutableGraph<N, W> {
-    constructor() : this(DiGraph())
-
-    override fun addNode(u: N) = digraph.addNode(u)
-
-    override fun addEdge(u: N, v: N, weight: W) {
-        digraph.addEdge(u, v, weight)
-        digraph.addEdge(v, u, weight)
-    }
-
-    override fun nodes() = digraph.nodes()
-
-    override fun adjacent(u: N) = digraph.adjacent(u)
-
-    override fun contains(u: N) = u in digraph
-}
-
-data class DiGraph<N, W>(private val edges: MutableMap<N, MutableMap<N, W>>) : MutableGraph<N, W> {
-    constructor() : this(mutableMapOf())
-
-    override fun addNode(u: N) {
-        getNode(u)
-    }
-
-    override fun addEdge(u: N, v: N, weight: W) {
-        getNode(u)[v] = weight
-    }
-
-    private fun getNode(u: N) = edges.computeIfAbsent(u) { mutableMapOf() }
-
-    override fun nodes() = edges.keys
-
-    override fun adjacent(u: N) = edges[u] ?: daFuq("No node $u is known?!")
-
-    override fun contains(u: N) = u in edges
 }
 
 fun <K, V, N> Map<K, V>.remap(work: (K, V) -> N): Map<K, N> {

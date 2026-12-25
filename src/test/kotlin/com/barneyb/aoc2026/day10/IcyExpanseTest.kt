@@ -22,10 +22,10 @@ class IcyExpanseTest {
 
                    """.trimIndent(),
                    9, 4,
-                   setOf(Pt(1, 1),
-                         Pt(5, 1)),
-                   setOf(Pt(2, 2),
-                         Pt(7, 2))
+                   listOf(Pt(1, 1),
+                          Pt(5, 1)),
+                   listOf(Pt(2, 2),
+                          Pt(7, 2))
             ), Region("""
                           #####
                           #...#
@@ -35,8 +35,8 @@ class IcyExpanseTest {
 
                       """.trimIndent(),
                       5, 5,
-                      setOf(Pt(1, 1)),
-                      setOf(Pt(3, 3))
+                      listOf(Pt(1, 1)),
+                      listOf(Pt(3, 3))
             )),
                      solver.parse("""
                          #########
