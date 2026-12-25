@@ -2,15 +2,13 @@ package com.barneyb.aoc2026.y2020.d01
 
 import com.barneyb.aoc2026.AocdConfigured
 import com.barneyb.aoc2026.Examples
-import kotlin.test.Test
+import org.junit.jupiter.api.TestFactory
 
 class ReportRepairTest {
 
     private val solver = ReportRepair()
 
-    @Test
+    @TestFactory
     @AocdConfigured
-    fun examples() {
-        Examples.of(solver).asTest()
-    }
+    fun examples() = Examples.of(solver).asDynamicTests()
 }

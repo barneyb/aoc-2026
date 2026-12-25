@@ -6,6 +6,7 @@ import com.barneyb.aoc2026.day07.LavaFlows.At
 import com.barneyb.aoc2026.day07.LavaFlows.Between
 import com.barneyb.aoc2026.day07.LavaFlows.From
 import com.barneyb.aoc2026.day07.LavaFlows.Pt
+import org.junit.jupiter.api.TestFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -104,9 +105,7 @@ D is between E and B
                      solver.solve(model, "TWO"))
     }
 
-    @Test
+    @TestFactory
     @AocdConfigured
-    fun examples() {
-        Examples.of(solver).asTest()
-    }
+    fun examples() = Examples.of(solver).asDynamicTests()
 }

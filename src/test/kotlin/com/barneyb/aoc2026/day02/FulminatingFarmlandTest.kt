@@ -2,9 +2,9 @@ package com.barneyb.aoc2026.day02
 
 import com.barneyb.aoc2026.AocdConfigured
 import com.barneyb.aoc2026.Examples
+import org.junit.jupiter.api.TestFactory
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
-import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FulminatingFarmlandTest {
@@ -33,9 +33,7 @@ class FulminatingFarmlandTest {
                      solver.solveB(solver.parse(prog)))
     }
 
-    @Test
+    @TestFactory
     @AocdConfigured
-    fun examples() {
-        Examples.of(solver).asTest()
-    }
+    fun examples() = Examples.of(solver).asDynamicTests()
 }

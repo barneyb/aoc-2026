@@ -1,5 +1,6 @@
 package com.barneyb.aoc2026
 
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import kotlin.test.assertEquals
 
 class Examples(
@@ -15,10 +16,8 @@ class Examples(
             }
     }
 
-    fun asTest() {
-        examples.forEach { example ->
-            println("\nExample ${example.num}")
-            println("-".repeat(80))
+    fun asDynamicTests() = examples.map { example ->
+        dynamicTest("Example ${example.num}") {
             val ans = solver.solveString(example.input)
             if (example.a != null) {
                 if (ans.first == Unit) {

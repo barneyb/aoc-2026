@@ -3,6 +3,7 @@ package com.barneyb.aoc2026.day11
 import com.barneyb.aoc2026.AocdConfigured
 import com.barneyb.aoc2026.Examples
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.TestFactory
 import kotlin.test.Test
 
 class SprawlingWarehouseTest {
@@ -56,9 +57,7 @@ class SprawlingWarehouseTest {
                                           .reader)))
     }
 
-    @Test
+    @TestFactory
     @AocdConfigured
-    fun examples() {
-        Examples.of(solver).asTest()
-    }
+    fun examples() = Examples.of(solver).asDynamicTests()
 }

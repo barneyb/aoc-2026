@@ -4,6 +4,8 @@ import com.barneyb.aoc2026.AocdConfigured
 import com.barneyb.aoc2026.Examples
 import com.barneyb.aoc2026.UndiGraph
 import com.barneyb.aoc2026.day06.ObscuredAirfield.Pt
+import org.junit.jupiter.api.TestFactory
+import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -59,9 +61,7 @@ class ObscuredAirfieldTest {
     }
 
     @Ignore("requires extra data")
-    @Test
+    @TestFactory
     @AocdConfigured
-    fun examples() {
-        Examples.of(solver).asTest()
-    }
+    fun examples() = Examples.of(solver).asDynamicTests()
 }

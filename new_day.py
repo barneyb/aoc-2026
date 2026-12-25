@@ -122,11 +122,8 @@ class {name}Test {{
                      solver.solveA(str))
     }}
 
-    @Test
+    @TestFactory
     @AocdConfigured
-    fun examples() {{
-        Examples.of(solver).asTest()
-    }}
-
+    fun examples() = Examples.of(solver).asDynamicTests()
 }}
 """)

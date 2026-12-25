@@ -2,6 +2,7 @@ package com.barneyb.aoc2026.day01
 
 import com.barneyb.aoc2026.AocdConfigured
 import com.barneyb.aoc2026.Examples
+import org.junit.jupiter.api.TestFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -41,9 +42,7 @@ class DustyShedTest {
                      solver.solveB(ids))
     }
 
-    @Test
+    @TestFactory
     @AocdConfigured
-    fun examples() {
-        Examples.of(solver).asTest()
-    }
+    fun examples() = Examples.of(solver).asDynamicTests()
 }

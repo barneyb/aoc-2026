@@ -3,6 +3,7 @@ package com.barneyb.aoc2026.day09
 import com.barneyb.aoc2026.AocdConfigured
 import com.barneyb.aoc2026.Examples
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.TestFactory
 import kotlin.test.Test
 
 class PeacefulParlorTest {
@@ -23,9 +24,7 @@ class PeacefulParlorTest {
         assertEquals(0, board.damaged)
     }
 
-    @Test
+    @TestFactory
     @AocdConfigured
-    fun examples() {
-        Examples.of(solver).asTest()
-    }
+    fun examples() = Examples.of(solver).asDynamicTests()
 }

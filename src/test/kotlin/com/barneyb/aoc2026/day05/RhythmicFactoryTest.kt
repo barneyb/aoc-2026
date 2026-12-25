@@ -8,6 +8,7 @@ import com.barneyb.aoc2026.day05.RhythmicFactory.Mult
 import com.barneyb.aoc2026.day05.RhythmicFactory.Num
 import com.barneyb.aoc2026.day05.RhythmicFactory.Oct
 import com.barneyb.aoc2026.day05.RhythmicFactory.Swap
+import org.junit.jupiter.api.TestFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -76,9 +77,7 @@ class RhythmicFactoryTest {
                      solver.solveB(model))
     }
 
-    @Test
+    @TestFactory
     @AocdConfigured
-    fun examples() {
-        Examples.of(solver).asTest()
-    }
+    fun examples() = Examples.of(solver).asDynamicTests()
 }
