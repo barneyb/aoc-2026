@@ -35,6 +35,11 @@ interface Graph<N, W> {
     fun adjacent(u: N): Iterable<N>
 
     /**
+     * I return the number of edges leaving `u`.
+     */
+    fun outdegree(u: N): Int = adjacent(u).count()
+
+    /**
      * I return the weight of the edge from `u` to `v`, raising an error if
      * either is not known, or there is no edge between them.
      */

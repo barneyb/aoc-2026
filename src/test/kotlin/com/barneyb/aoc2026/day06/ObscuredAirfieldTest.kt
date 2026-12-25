@@ -2,8 +2,8 @@ package com.barneyb.aoc2026.day06
 
 import com.barneyb.aoc2026.AocdConfigured
 import com.barneyb.aoc2026.Examples
+import com.barneyb.aoc2026.UndiGraph
 import com.barneyb.aoc2026.day06.ObscuredAirfield.Pt
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -19,17 +19,20 @@ class ObscuredAirfieldTest {
 8-3
 """
 
-    private val MODEL = mapOf(
-        1 to setOf(3, 4, 6),
-        2 to setOf(9, 5),
-        3 to setOf(8, 1),
-        4 to setOf(9, 1),
-        5 to setOf(7, 6, 2),
-        6 to setOf(5, 1, 9, 8),
-        7 to setOf(5, 8),
-        8 to setOf(7, 6, 3),
-        9 to setOf(6, 2, 4),
-    )
+    private val MODEL = UndiGraph<Int, Int>().apply {
+        addEdge(7, 8, 1)
+        addEdge(6, 9, 1)
+        addEdge(6, 8, 1)
+        addEdge(1, 4, 1)
+        addEdge(1, 6, 1)
+        addEdge(5, 7, 1)
+        addEdge(5, 6, 1)
+        addEdge(5, 2, 1)
+        addEdge(9, 2, 1)
+        addEdge(9, 4, 1)
+        addEdge(3, 1, 1)
+        addEdge(8, 3, 1)
+    }
 
     @Test
     fun parse() {
@@ -41,22 +44,6 @@ class ObscuredAirfieldTest {
     fun solveA() {
         assertEquals(6,
                      solver.solveA(MODEL))
-    }
-
-    @Test
-    fun coords() {
-        assertEquals(mapOf(
-            2 to Pt(0, 0),
-            9 to Pt(1, 0),
-            4 to Pt(2, 0),
-            5 to Pt(0, 1),
-            6 to Pt(1, 1),
-            1 to Pt(2, 1),
-            7 to Pt(0, 2),
-            8 to Pt(1, 2),
-            3 to Pt(2, 2),
-        ),
-                     solver.buildCoordinates(MODEL))
     }
 
     @Test

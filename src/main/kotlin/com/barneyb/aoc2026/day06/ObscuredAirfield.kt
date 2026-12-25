@@ -1,6 +1,7 @@
 package com.barneyb.aoc2026.day06
 
 import com.barneyb.aoc2026.Solver
+import com.barneyb.aoc2026.UndiGraph
 import com.barneyb.aoc2026.cmd.Context
 import com.barneyb.aoc2026.daFuq
 import java.io.BufferedReader
@@ -28,7 +29,7 @@ class ObscuredAirfield : Solver<Any, Any>() {
         return move(d.x, d.y)
     }
 
-    typealias Graph = Map<Int, Set<Int>>
+    typealias Graph = UndiGraph<Int, Int>
 
     override fun solveInternal(ctx: Context) = ctx
         .parse(::parse)
@@ -42,17 +43,15 @@ class ObscuredAirfield : Solver<Any, Any>() {
             "${p.x},${p.y}"
         }
 
-    fun parse(reader: BufferedReader): Graph {
-        val graph = mutableMapOf<Int, MutableSet<Int>>()
+    fun parse(reader: BufferedReader): UndiGraph<Int, Int> {
+        val graph = UndiGraph<Int, Int>()
         reader.lineSequence()
             .forEach { line -> // 1-4,6
-                val ns = line.split("-", ",")
+                val nums = line.split("-", ",")
                     .map { it.toInt() }
-                val n = ns[0]
-                val adj = ns.subList(1, ns.size)
-                adj.forEach {
-                    graph.computeIfAbsent(it) { mutableSetOf() }.add(n)
-                    graph.computeIfAbsent(n) { mutableSetOf() }.add(it)
+                val u = nums[0]
+                nums.subList(1, nums.size).forEach { v ->
+                    graph.addEdge(u, v, 1)
                 }
             }
         return graph
@@ -66,26 +65,24 @@ class ObscuredAirfield : Solver<Any, Any>() {
         // intersect at the center.
         val corner = findAnyCorner(graph)
         val diag = findDiagonal(graph, corner)
-        val another = findDiagonal(graph, diag.find { graph[it]!!.size == 2 }!!)
+        val another = findDiagonal(graph, diag.find { graph.outdegree(it) == 2 }!!)
         return diag.intersect(another).single()
     }
 
-    private fun findAnyCorner(graph: Graph): Int = graph.entries
-        .find { it.value.size == 2 }!!
-        .key
+    private fun findAnyCorner(graph: Graph): Int = graph.nodes()
+        .find { graph.outdegree(it) == 2 }!!
 
     fun findDiagonal(graph: Graph, corner: Int): Set<Int> {
         val visited = mutableSetOf(corner)
-        var gen = graph[corner]!!
+        var gen = graph.adjacent(corner)
         while (true) {
             visited.addAll(gen)
             val next = mutableSetOf<Int>()
-            for (n in gen) {
-                val adj = graph[n]!!
-                if (adj.size == 2) return gen
-                for (a in adj) {
-                    if (!visited.add(a)) continue
-                    next += a
+            for (u in gen) {
+                if (graph.outdegree(u) == 2) return gen
+                for (v in graph.adjacent(u)) {
+                    if (!visited.add(v)) continue
+                    next += v
                 }
             }
             gen = next
@@ -99,20 +96,20 @@ class ObscuredAirfield : Solver<Any, Any>() {
         // step.
         val corner = findAnyCorner(graph)
         val visited = mutableMapOf(corner to Pt.ORIGIN)
-        val queue = ArrayDeque(graph[corner]!!)
+        val queue = ArrayDeque(graph.adjacent(corner))
         queue.removeFirst().let {
             visited[it] = Pt(1, 0)
-            queue.addAll(graph[it]!!)
+            queue.addAll(graph.adjacent(it))
         }
         queue.removeFirst().let {
             visited[it] = Pt(0, 1)
-            queue.addAll(graph[it]!!)
+            queue.addAll(graph.adjacent(it))
         }
         while (queue.isNotEmpty()) {
             val curr = queue.removeFirst()
             if (curr in visited) continue
-            val ns = graph[curr]!!.mapNotNull { visited[it] }
-            queue.addAll(graph[curr]!!.filter { it !in visited })
+            val ns = graph.adjacent(curr).mapNotNull { visited[it] }
+            queue.addAll(graph.adjacent(curr).filter { it !in visited })
             if (ns.size == 1) {
                 visited[curr] = ns.single().alongEdge()
             } else {

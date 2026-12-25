@@ -18,7 +18,7 @@ fun collapseWorkshop(
     count: Int,
 ): UndiGraph<Pt, Long> {
     // there's always room T
-    val startRoom = schematic['T']!!
+    val startRoom = schematic[START_ROOM]!!
     var dim = startRoom.width.toLong()
 
     // fail fast on any size variation (they're already known square)
