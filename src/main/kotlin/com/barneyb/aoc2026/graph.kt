@@ -52,6 +52,7 @@ interface Graph<N, W> {
 interface MutableGraph<N, W> : Graph<N, W> {
     fun addNode(u: N)
     fun addEdge(u: N, v: N, weight: W)
+    fun removeEdge(u: N, v: N)
 }
 
 /**
@@ -72,6 +73,11 @@ data class UndiGraph<N, W>(private val digraph: DiGraph<N, W>) : MutableGraph<N,
         digraph.addEdge(u, v, weight)
         digraph.addEdge(v, u, weight)
     }
+
+    override fun removeEdge(u: N, v: N) {
+        digraph.removeEdge(u, v)
+        digraph.removeEdge(v, u)
+    }
 }
 
 /**
@@ -91,6 +97,10 @@ data class DiGraph<N, W>(private val edges: MutableMap<N, MutableMap<N, W>>) : M
 
     override fun addEdge(u: N, v: N, weight: W) {
         getNode(u)[v] = weight
+    }
+
+    override fun removeEdge(u: N, v: N) {
+        getEdges(u).remove(v) ?: daFuq("No $u to $v edge exists?!")
     }
 
     private fun getNode(u: N) = edges.computeIfAbsent(u) { mutableMapOf() }
