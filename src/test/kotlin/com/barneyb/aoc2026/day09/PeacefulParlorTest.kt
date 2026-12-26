@@ -19,9 +19,9 @@ class PeacefulParlorTest {
             L.-J####
             
         """.trimIndent()
-        val board = solver.parse(map.reader().buffered())
-        solver.solveIt(board, true)
-        assertEquals(0, board.damaged)
+        val mainboard = solver.parse(map.reader().buffered())
+        solver.solveIt(mainboard, true)
+        assertEquals(0, mainboard.damagedTraces().count())
     }
 
     @TestFactory

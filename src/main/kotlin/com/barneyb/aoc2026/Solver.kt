@@ -32,12 +32,10 @@ abstract class Solver<A : Any, B : Any> {
 
     abstract fun solveInternal(ctx: Context): WithResult<out A, out B>
 
-    @Suppress("unused")
     fun solveString(input: String) = input.reader()
         .buffered()
         .use(::solveBare)
 
-    @Suppress("unused")
     fun solveAocd() = withAocdInput(year, day, ::solveBare)
 
     private fun solveBare(reader: BufferedReader) = solveInternal(Context(reader))

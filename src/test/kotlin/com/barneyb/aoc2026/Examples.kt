@@ -24,15 +24,26 @@ class Examples(
             }
     }
 
-    fun asDynamicTests() = examples.map { example ->
-        dynamicTest("Example ${example.num}") {
+    fun asDynamicTests() = asDynamicTests(1..examples.size)
+
+    fun asDynamicTest(n: Int) = asDynamicTests(n..n)
+
+    fun asDynamicTests(indices: IntRange) = examples.filter { it.num in indices }.map { example ->
+        val name = "Example ${example.num}"
+        dynamicTest(name) {
+            println(name)
+            println("-".repeat(80))
+            println(example.input)
+            println("-".repeat(80))
             if (example.extra != null) {
                 if (solver !is NeedsExtra<*>) daFuq("Example has extra config, but $solver isn't NeedsExtra?!")
                 // Let the typechecker capture T (it can't be reified).
                 solver.provideExtraInfo(example.extra)
             }
             val ans = solver.solveString(example.input)
-            if (example.a != null) {
+            if (example.a == null) {
+                System.err.println("Example ${example.num} doesn't have part A.")
+            } else {
                 if (ans.first == Unit) {
                     System.err.println("Example ${example.num} part A was not answered.")
                 } else {
@@ -41,7 +52,9 @@ class Examples(
                                  "Example ${example.num} part A is wrong.")
                 }
             }
-            if (example.b != null) {
+            if (example.b == null) {
+                System.err.println("Example ${example.num} doesn't have part B.")
+            } else {
                 if (ans.second == Unit) {
                     System.err.println("Example ${example.num} part B was not answered.")
                 } else {
