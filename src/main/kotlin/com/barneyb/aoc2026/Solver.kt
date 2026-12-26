@@ -42,5 +42,14 @@ abstract class Solver<A : Any, B : Any> {
 
     private fun solveBare(reader: BufferedReader) = solveInternal(Context(reader))
         .done()
+}
 
+/**
+ * I indicate a solver needs some extra info to work for both examples and the
+ * real puzzles. E.g., an example uses six steps, while the puzzle is for
+ * 26,501,365 steps: `data class Extra(val n_steps: Int = 26_501_365)`.
+ */
+interface NeedsExtra<T : Any> {
+    val infoType: Class<T> get() = info.javaClass
+    var info: T
 }

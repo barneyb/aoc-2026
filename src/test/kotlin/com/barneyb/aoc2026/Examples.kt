@@ -1,5 +1,7 @@
 package com.barneyb.aoc2026
 
+import com.google.gson.GsonBuilder
+import com.google.gson.Strictness
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import kotlin.test.assertEquals
 
@@ -9,6 +11,12 @@ class Examples(
 ) : List<Example> by examples {
     companion object {
         private val cache = mutableMapOf<Int, Examples>()
+        private val gson by lazy {
+            GsonBuilder()
+                // aocd supplies stringified Python dicts...
+                .setStrictness(Strictness.LENIENT)
+                .create()
+        }
 
         fun of(solver: Solver<Any, Any>) =
             cache.computeIfAbsent(solver.year * 100 + solver.day) {
@@ -18,6 +26,11 @@ class Examples(
 
     fun asDynamicTests() = examples.map { example ->
         dynamicTest("Example ${example.num}") {
+            if (example.extra != null) {
+                if (solver !is NeedsExtra<*>) daFuq("Example has extra config, but $solver isn't NeedsExtra?!")
+                // Let the typechecker capture T (it can't be reified).
+                solver.provideExtraInfo(example.extra)
+            }
             val ans = solver.solveString(example.input)
             if (example.a != null) {
                 if (ans.first == Unit) {
@@ -38,5 +51,9 @@ class Examples(
                 }
             }
         }
+    }
+
+    private fun <T : Any> NeedsExtra<T>.provideExtraInfo(extra: String) {
+        info = gson.fromJson(extra, infoType)
     }
 }

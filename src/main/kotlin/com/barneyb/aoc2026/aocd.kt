@@ -9,7 +9,13 @@ fun <T> withAocdInput(year: Int, day: Int, work: (BufferedReader) -> T): T =
         .inputReader()
         .use { it.whenReady(work, "No input from `aocd` - is your token set up correctly?") }
 
-data class Example(val num: Int, val input: String, val a: String?, val b: String?) {
+data class Example(
+    val num: Int,
+    val input: String,
+    val a: String?,
+    val b: String?,
+    val extra: String?,
+) {
     val reader get() = input.reader().buffered()
 }
 
@@ -35,6 +41,7 @@ fun loadAocdExamples(year: Int, day: Int): List<Example> =
                              val sb: StringBuilder = StringBuilder()
                              var a: String? = null
                              var b: String? = null
+                             var extra: String? = null
                              reader.lines()
                                  .forEach { line ->
                                      when (mode) {
@@ -53,9 +60,10 @@ fun loadAocdExamples(year: Int, day: Int): List<Example> =
                                          }
                                          Mode.ANSWERS -> {
                                              if (line.startsWith(SEPARATOR)) {
-                                                 examples += Example(num++, sb.toString(), a, b)
+                                                 examples += Example(num++, sb.toString(), a, b, extra)
                                                  a = null
                                                  b = null
+                                                 extra = null
                                                  mode = Mode.SKIP
                                              } else if (line.startsWith("answer_a:")) {
                                                  a = line.substring(9).trim()
@@ -63,6 +71,8 @@ fun loadAocdExamples(year: Int, day: Int): List<Example> =
                                              } else if (line.startsWith("answer_b:")) {
                                                  b = line.substring(9).trim()
                                                  if (b == "-") b = null
+                                             } else if (line.startsWith("extra:")) {
+                                                 extra = line.substring(6).trim()
                                              } else {
                                                  throw IllegalArgumentException("Unrecognized answer line: '$line'")
                                              }

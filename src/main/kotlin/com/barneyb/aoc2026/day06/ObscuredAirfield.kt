@@ -1,17 +1,32 @@
 package com.barneyb.aoc2026.day06
 
+import com.barneyb.aoc2026.NeedsExtra
 import com.barneyb.aoc2026.Solver
 import com.barneyb.aoc2026.UndiGraph
 import com.barneyb.aoc2026.cmd.Context
 import com.barneyb.aoc2026.daFuq
 import java.io.BufferedReader
 
-class ObscuredAirfield : Solver<Any, Any>() {
+class ObscuredAirfield : NeedsExtra<ObscuredAirfield.Info>, Solver<Any, Any>() {
+
+    data class Info(
+        val x1: Int = 47,
+        val y1: Int = 30,
+        val x2: Int = 29,
+        val y2: Int = 59,
+        val x3: Int = 56,
+        val y3: Int = 35,
+        val pk: Int = 2026,
+    )
+
+    override var info = Info()
 
     data class Pt(val x: Int, val y: Int) {
         companion object {
             val ORIGIN = Pt(0, 0)
         }
+
+        val answer get() = "$x,$y"
 
         fun move(dx: Int, dy: Int) = Pt(x + dx, y + dy)
         fun rotate() = Pt(y, -x)
@@ -34,14 +49,7 @@ class ObscuredAirfield : Solver<Any, Any>() {
     override fun solveInternal(ctx: Context) = ctx
         .parse(::parse)
         .solveA(::solveA)
-        .solveB {
-            val p = solveB(it,
-                           Pt(47, 30),
-                           Pt(29, 59),
-                           Pt(56, 35),
-                           2026)
-            "${p.x},${p.y}"
-        }
+        .solveB { solveB(it).answer }
 
     fun parse(reader: BufferedReader): UndiGraph<Int, Int> {
         val graph = UndiGraph<Int, Int>()
@@ -124,13 +132,12 @@ class ObscuredAirfield : Solver<Any, Any>() {
         return visited
     }
 
-    fun solveB(
-        graph: Graph,
-        one: Pt,
-        two: Pt,
-        three: Pt,
-        query: Int,
-    ): Pt {
+    fun solveB(graph: Graph): Pt {
+        val one = Pt(info.x1, info.y1)
+        val two = Pt(info.x2, info.y2)
+        val three = Pt(info.x3, info.y3)
+        val query = info.pk
+
         val coords = buildCoordinates(graph)
         var image = listOf(coords[1]!!, coords[2]!!, coords[3]!!, coords[query]!!)
 
