@@ -62,28 +62,28 @@ class PeacefulParlor : Solver<Any, Any>() {
     fun traceFor(one: Heading, other: Heading): Trace {
         return when (one) {
             Heading.NORTH -> when (other) {
-                Heading.NORTH -> daFuq("Traces must have to ends not one ($one)?!")
+                Heading.NORTH -> daFuq("Traces must have two ends, not one ($one)?!")
                 Heading.EAST  -> 'L'
                 Heading.SOUTH -> '|'
                 Heading.WEST  -> 'J'
             }
             Heading.EAST  -> when (other) {
                 Heading.NORTH -> 'L'
-                Heading.EAST  -> daFuq("Traces must have to ends not one ($one)?!")
+                Heading.EAST  -> daFuq("Traces must have two ends, not one ($one)?!")
                 Heading.SOUTH -> 'F'
                 Heading.WEST  -> '-'
             }
             Heading.SOUTH -> when (other) {
                 Heading.NORTH -> '|'
                 Heading.EAST  -> 'F'
-                Heading.SOUTH -> daFuq("Traces must have to ends not one ($one)?!")
+                Heading.SOUTH -> daFuq("Traces must have two ends, not one ($one)?!")
                 Heading.WEST  -> '7'
             }
             Heading.WEST  -> when (other) {
                 Heading.NORTH -> 'J'
                 Heading.EAST  -> '-'
                 Heading.SOUTH -> '7'
-                Heading.WEST  -> daFuq("Traces must have to ends not one ($one)?!")
+                Heading.WEST  -> daFuq("Traces must have two ends, not one ($one)?!")
             }
         }
     }
@@ -172,7 +172,7 @@ class PeacefulParlor : Solver<Any, Any>() {
     fun parse(reader: BufferedReader): Graph {
         val graph = Graph()
         var line = reader.readLine()
-        var prev = "#".repeat(line.length)
+        var prev = "#".repeat(line.length + 1)
         var row = 0
         while (true) {
             var pc = '#'
@@ -266,50 +266,16 @@ class PeacefulParlor : Solver<Any, Any>() {
                 }
             }
         }
+
         if (checkLoops && board.damaged != 0) {
-            val regex = mapOf(
-                // up
-                """\|\|((.|\n){139})LJ""".toRegex() to "LJ$1  ",
-                """7\|((.|\n){139})LJ""".toRegex() to "-J$1  ",
-                """7F((.|\n){139})LJ""".toRegex() to "--$1  ",
-                """\|F((.|\n){139})LJ""".toRegex() to "L-$1  ",
-                // down
-                """F7((.|\n){139})\|\|""".toRegex() to "  $1F7",
-                """F7((.|\n){139})\|L""".toRegex() to "  $1F-",
-                """F7((.|\n){139})JL""".toRegex() to "  $1--",
-                """F7((.|\n){139})J\|""".toRegex() to "  $1-7",
-                // right
-                """F-((.|\n){139})L-""".toRegex() to " F$1 L",
-                """F-((.|\n){139})L7""".toRegex() to " F$1 |",
-                """FJ((.|\n){139})L7""".toRegex() to " |$1 |",
-                """FJ((.|\n){139})L-""".toRegex() to " |$1 L",
-                // left
-                """L7((.|\n){139})FJ""".toRegex() to "| $1| ",
-                """L7((.|\n){139})-J""".toRegex() to "| $1J ",
-                """-7((.|\n){139})-J""".toRegex() to "7 $1J ",
-                """-7((.|\n){139})FJ""".toRegex() to "7 $1| ",
-                // straighten
-                """ F((.|\n){139})FJ""".toRegex() to "F-$1| ",
-                """FJ((.|\n){139})J """.toRegex() to " |$1-J",
-                """7 ((.|\n){139})L7""".toRegex() to "-7$1 |",
-                """L7((.|\n){139}) L""".toRegex() to "| $1L-",
-                // drop verticals
-                """FJ((.|\n){139})\| """.toRegex() to " |$1FJ",
-                """L7((.|\n){139}) \|""".toRegex() to "| $1L7",
-                // slide horizontals
-                """-7((.|\n){139}) L""".toRegex() to "7 $1L-",
-                """ F((.|\n){139})-J""".toRegex() to "F-$1J ",
-            )
-            var curr = board.toString()
-                .replace('#', ' ')
-            while (true) {
-                val prev = curr
-                regex.forEach { regex, repl -> curr = regex.replace(curr, repl) }
-                if (curr == prev) break
-            }
-            println(curr)
-            println("Still ${board.damaged} damaged traces?!")
+            val simplifier = TextualSimplifier(board.toString(),
+                                               board.width)
+            println(simplifier.simplified)
+            println(simplifier.report)
+            println(simplifier.stats)
+            if (board.damaged > 0) println("Still ${board.damaged} damaged traces?!")
         }
+
         return printCost(board)
     }
 

@@ -47,12 +47,12 @@ interface SolveB<M : Any, A : Any, B : Any> {
     fun <Alt : Any> solveB(solver: (M) -> Alt): WithB<M, A, Alt>
 }
 
-interface NoResults<M : Any, A : Any, B : Any> : SolveA<M, A, B>, SolveB<M, A, B> {
-    fun <AltA : Any, AltB : Any> solveBoth(solver: (M) -> Pair<AltA, AltB>): WithResult<AltA, AltB>
-}
-
 interface WithResult<A : Any, B : Any> {
     fun done(): Pair<A, B>
+}
+
+interface NoResults<M : Any, A : Any, B : Any> : SolveA<M, A, B>, SolveB<M, A, B>, WithResult<A, B> {
+    fun <AltA : Any, AltB : Any> solveBoth(solver: (M) -> Pair<AltA, AltB>): WithResult<AltA, AltB>
 }
 
 interface WithA<M : Any, A : Any, B : Any> : SolveB<M, A, B>, WithResult<A, B>
