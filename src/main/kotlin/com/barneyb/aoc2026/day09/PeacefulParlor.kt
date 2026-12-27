@@ -65,15 +65,11 @@ class PeacefulParlor : Solver<Any, Any>() {
     fun solveB(mainboard: Mainboard): Long {
         solveIt(mainboard, true)
 
-        // This is a little silly, but since traces are implicit, can't always
-        // queue neighbors of newly "placed" traces.
-        while (mainboard.damagedTraces().any()) {
-            solveIt(mainboard, true)
-        }
-
-//        val simplifier = TextualSimplifier(mainboard.toString(), mainboard.width)
-//        println(simplifier.simplified)
-//        println(simplifier.stats)
+//        if (mainboard.damagedTraces().any()) {
+//            val simplifier = TextualSimplifier(mainboard.toString(), mainboard.width)
+//            println(simplifier.simplified)
+//            println("${simplifier.stats} - ${mainboard.damagedTraces().count()} still damaged")
+//        }
 
         return mainboard.printCost()
     }
@@ -81,28 +77,30 @@ class PeacefulParlor : Solver<Any, Any>() {
     fun solveIt(mainboard: Mainboard, checkLoops: Boolean) {
         val queue = ArrayDeque<Int>()
         queue += mainboard.damagedTraces()
+        val known = mainboard.knownTraces().toMutableSet()
         while (queue.isNotEmpty()) {
             val u = queue.removeFirst()
-            if (mainboard.isKnown(u)) continue
+            if (u in known) continue
+            if (mainboard.isKnown(u)) {
+                known.add(u)
+                queue += mainboard.neighbors(u)
+                continue
+            }
             val neighbors = mainboard.neighbors(u)
             val ends = neighbors.filter(mainboard::isKnown)
             if (ends.size == 2) {
                 (neighbors - ends.toSet()).forEach { v ->
                     mainboard.block(u, v)
-                    queue += neighbors
-                    queue += mainboard.neighbors(v)
+                    queue += v
                 }
                 continue
             }
-            if (!checkLoops) continue
-            for (e in ends) {
-                val f = mainboard.otherEnd(u, e)
-                if (f in neighbors) {
-                    mainboard.block(u, f)
-                    queue += u
-                    queue += f
-                }
-            }
+            if (!checkLoops || ends.isEmpty()) continue
+            val e = ends.single()
+            val f = mainboard.otherEnd(u, e)
+            if (f in neighbors)
+                mainboard.block(u, f)
+            queue += u
         }
     }
 }

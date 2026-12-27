@@ -1,7 +1,7 @@
 package com.barneyb.aoc2026.day09
 
-import com.barneyb.aoc2026.DiGraph
 import com.barneyb.aoc2026.FilteringIterable
+import com.barneyb.aoc2026.MutableGraph
 import com.barneyb.aoc2026.daFuq
 import kotlin.math.max
 import kotlin.math.min
@@ -12,15 +12,15 @@ data class Pos(
 )
 
 class Mainboard(
-    private val board: DiGraph<Int, PeacefulParlor.Dir>,
+    private val board: MutableGraph<Int, PeacefulParlor.Dir>,
     val width: Int,
     val height: Int,
 ) {
+    fun isDamaged(trace: Int) = board.outdegree(trace) > 2
     fun damagedTraces(): Iterable<Int> = FilteringIterable(board.nodes(), this::isDamaged)
 
-    fun isDamaged(trace: Int) = board.outdegree(trace) > 2
-
     fun isKnown(trace: Int) = board.outdegree(trace) == 2
+    fun knownTraces(): Iterable<Int> = FilteringIterable(board.nodes(), this::isKnown)
 
     fun neighbors(trace: Int) = board.adjacent(trace)
 
@@ -38,14 +38,11 @@ class Mainboard(
         walk@ while (true) {
             for (n in neighbors(curr)) {
                 if (n == prev) continue
-                if (n == at) daFuq("wh?!‰")
-                if (isKnown(n)) {
-                    prev = curr
-                    curr = n
-                    continue@walk
-                }
-                // must be damaged
-                return n
+                if (n == at) daFuq("wh?!")
+                if (isDamaged(n)) return n
+                prev = curr
+                curr = n
+                continue@walk
             }
             daFuq("Found nowhere to go from ${position(curr)}")
         }
@@ -56,6 +53,7 @@ class Mainboard(
         for (u in board.nodes()) {
             if (board.outdegree(u) != 2) continue
             val base = basePrintTime(getTrace(getDirs(u)))
+            if (base == 0L) continue
             val factor = positionFactor(u)
             cost += base * factor
         }
@@ -90,7 +88,7 @@ class Mainboard(
 
     private fun getDirs(u: Int): Pair<PeacefulParlor.Dir, PeacefulParlor.Dir> {
         val adj = board.adjacent(u)
-        if (adj.size != 2) daFuq("Node $u isn't a trace: $adj")
+        if (adj.count() != 2) daFuq("Node $u isn't a trace: $adj")
         val (a, b) = adj
             .map { v -> board.weight(u, v) }
         return a to b
