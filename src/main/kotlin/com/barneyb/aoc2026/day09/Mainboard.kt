@@ -31,15 +31,18 @@ class Mainboard(
         board.removeEdge(v, u)
     }
 
+    private var cache = mutableMapOf<Int, Pair<Int, Int>>()
+
     /** From damaged `at`, what damaged trace does `of` reach? */
     fun otherEnd(at: Int, of: Int): Int {
-        var prev = at
-        var curr = of
+        var (prev, curr) = ((cache[of] ?: (at to of)))
         walk@ while (true) {
             for (n in neighbors(curr)) {
                 if (n == prev) continue
-                if (n == at) daFuq("wh?!")
-                if (isDamaged(n)) return n
+                if (isDamaged(n)) {
+                    cache[of] = prev to curr
+                    return n
+                }
                 prev = curr
                 curr = n
                 continue@walk
