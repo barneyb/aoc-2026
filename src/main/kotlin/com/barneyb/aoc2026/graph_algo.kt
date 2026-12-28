@@ -1,5 +1,15 @@
 package com.barneyb.aoc2026
 
+import java.util.PriorityQueue
+import kotlin.collections.ArrayDeque
+import kotlin.collections.Map
+import kotlin.collections.contains
+import kotlin.collections.forEach
+import kotlin.collections.isNotEmpty
+import kotlin.collections.mutableMapOf
+import kotlin.collections.plusAssign
+import kotlin.collections.set
+
 /**
  * I implement single-source shortest paths, via breadth-first search, providing
  * access to the total weight to reach each node.
@@ -67,22 +77,24 @@ abstract class AStarWeight<N, W>(
             override fun compareTo(other: State) = compare(fScore, other.fScore)
         }
 
-        val openSet = java.util.PriorityQueue<State>()
+        val openSet = PriorityQueue<State>()
         val score = heuristic(start)
         openSet += State(start, score)
         // min cost from start to a given node
-        val gScore = mutableMapOf<N, W>(start to zero)
+        val gScores = mutableMapOf(start to zero)
 
         while (openSet.isNotEmpty()) {
-            val (u) = openSet.remove()
-            if (u == goal) return@lazy gScore[goal]!!
+            val (u, _) = openSet.remove()
+            if (u == goal) return@lazy gScores[goal]!!
 
             graph.adjacent(u).forEach { v ->
-                val w = graph.weight(u, v)
-                val tentative = sum(gScore[u] ?: daFuq("Past $u w/ no g-score?!"), w)
-                if (gScore[v].let { it == null || compare(tentative, it) < 0 }) {
-                    gScore[v] = tentative
-                    openSet += State(v, sum(tentative ?: w, heuristic(v)))
+                val tentative = sum(gScores[u] ?: daFuq("Past $u w/ no g-score?!"),
+                                    graph.weight(u, v))
+                if (gScores[v].let { it == null || compare(tentative, it) < 0 }) {
+                    gScores[v] = tentative
+                    val fScore = sum(tentative,
+                                     heuristic(v))
+                    openSet += State(v, fScore)
                 }
             }
         }

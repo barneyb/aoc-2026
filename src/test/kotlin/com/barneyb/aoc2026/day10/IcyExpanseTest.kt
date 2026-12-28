@@ -2,8 +2,6 @@ package com.barneyb.aoc2026.day10
 
 import com.barneyb.aoc2026.AocdConfigured
 import com.barneyb.aoc2026.Examples
-import com.barneyb.aoc2026.day10.IcyExpanse.Pt
-import com.barneyb.aoc2026.day10.IcyExpanse.Region
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,43 +12,37 @@ class IcyExpanseTest {
 
     @Test
     fun parse() {
-        assertEquals(listOf(
-            Region("""
-                       #########
-                       #...#...#
-                       ##.####.#
-                       #########
-
-                   """.trimIndent(),
-                   9, 4,
-                   listOf(Pt(1, 1),
-                          Pt(5, 1)),
-                   listOf(Pt(2, 2),
-                          Pt(7, 2))
-            ), Region("""
-                          #####
-                          #...#
-                          #...#
-                          ###.#
-                          #####
-
-                      """.trimIndent(),
-                      5, 5,
-                      listOf(Pt(1, 1)),
-                      listOf(Pt(3, 3))
-            )),
-                     solver.parse("""
-                         #########
-                         #@..#@..#
-                         ##S####S#
-                         #########
-                         
-                         #####
-                         #@..#
-                         #...#
-                         ###S#
-                         #####
-                     """.trimIndent().reader().buffered()))
+        val regions = solver.parse("""
+                #########
+                #@..#@..#
+                ##S####S#
+                #########
+                
+                #####
+                #@..#
+                #...#
+                ###S#
+                #####
+            """.trimIndent().reader().buffered())
+        assertEquals(2, regions.size)
+        regions[0].let { r ->
+            assertEquals("##########...#...###.####.##########",
+                         r.grid)
+            assertEquals(9, r.width)
+            assertEquals(listOf(1 * 9 + 1, 1 * 9 + 5),
+                         r.subregions.map { it.robot })
+            assertEquals(listOf(2 * 9 + 2, 2 * 9 + 7),
+                         r.subregions.map { it.shelter })
+        }
+        regions[1].let { r ->
+            assertEquals("######...##...####.######",
+                         r.grid)
+            assertEquals(5, r.width)
+            assertEquals(listOf(1 * 5 + 1),
+                         r.subregions.map { it.robot })
+            assertEquals(listOf(3 * 5 + 3),
+                         r.subregions.map { it.shelter })
+        }
     }
 
     @TestFactory
